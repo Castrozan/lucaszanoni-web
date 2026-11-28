@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { findMicroFrontendRoute } from "@platform/config";
 import { arrStackApps } from "./arr-stack-apps";
 import {
@@ -5,6 +6,7 @@ import {
   buildArrStackAppLinks,
   type ArrStackAppLink,
 } from "./arr-stack-host";
+import { requestStackWake } from "./stack-wake";
 
 const stackLauncherRoute = findMicroFrontendRoute("stack-launcher");
 
@@ -30,6 +32,10 @@ function AppLaunchLink({
 }
 
 export function StackLauncherPage() {
+  useEffect(() => {
+    requestStackWake();
+  }, []);
+
   const launcherApps = arrStackApps
     .map((arrStackApp) => ({
       app: arrStackApp,

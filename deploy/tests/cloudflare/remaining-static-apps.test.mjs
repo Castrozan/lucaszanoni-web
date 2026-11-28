@@ -172,6 +172,7 @@ test("registry external origins and cockpit session tunnels route through the ed
       "/cockpit/rin-session/ rin-session-origin.lucaszanoni.com strip-mount-path",
       "/cockpit/terminal-session/ jarvis-session-origin.lucaszanoni.com preserve",
       "/db/ example.com preserve",
+      "/stack/wake/ stack-wake-origin.lucaszanoni.com preserve",
     ],
   );
   assert.deepEqual(edgeRoutes.subdomains, []);

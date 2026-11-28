@@ -10,7 +10,7 @@ module "jarvis_session_tunnel" {
   cloudflare_account_id       = var.cloudflare_account_id
   zone_name                   = local.edge_serving_domain
   origin_hostname             = "jarvis-session-origin.${local.edge_serving_domain}"
-  additional_origin_hostnames = values(local.arr_stack_media_hostnames)
+  additional_origin_hostnames = concat(values(local.arr_stack_media_hostnames), local.stack_wake_origin_hostnames)
   tunnel_secret               = var.jarvis_session_tunnel_secret
 }
 
