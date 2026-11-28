@@ -24,7 +24,7 @@ function cockpitSessionRoutes({ servingDomain, cockpitSessionTunnels }) {
   return [
     externalHttpsRoute({
       prefix: "/cockpit/lifecycle",
-      originHost: `jarvis-session-origin.${servingDomain}`,
+      originHost: `chise-session-origin.${servingDomain}`,
       pathRewrite: "preserve",
       forwardedBasePath: "",
       trusted: false,

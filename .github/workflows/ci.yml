@@ -102,7 +102,7 @@ jobs:
           tofu init -backend=false -input=false
           tofu test
 
-  cloudflare-jarvis-tunnel-module-test:
+  cloudflare-session-tunnel-module-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
         with:
           tofu_version: 1.11.8
       - name: Cloudflare tunnel module mocks
-        working-directory: infra/modules/cloudflare-jarvis-tunnel
+        working-directory: infra/modules/cloudflare-session-tunnel
         run: |
           tofu init -backend=false -input=false
           tofu test
@@ -123,7 +123,7 @@ jobs:
       - shell-e2e
       - cloudflare-edge-module-test
       - cloudflare-access-module-test
-      - cloudflare-jarvis-tunnel-module-test
+      - cloudflare-session-tunnel-module-test
     runs-on: ubuntu-latest
     environment: production
     concurrency:

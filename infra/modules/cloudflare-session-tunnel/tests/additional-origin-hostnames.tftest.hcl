@@ -3,7 +3,8 @@ mock_provider "cloudflare" {}
 variables {
   cloudflare_account_id = "0000000000000000000000000000abcd"
   zone_name             = "lucaszanoni.test"
-  origin_hostname       = "jarvis-session-origin.lucaszanoni.test"
+  tunnel_name           = "lucaszanoni-chise-session"
+  origin_hostname       = "chise-session-origin.lucaszanoni.test"
   additional_origin_hostnames = [
     "request.lucaszanoni.test",
     "watch.lucaszanoni.test",
@@ -15,7 +16,7 @@ run "one_proxied_dns_record_per_declared_origin_hostname" {
   command = apply
 
   assert {
-    condition     = cloudflare_dns_record.tunnel_origin.name == "jarvis-session-origin.lucaszanoni.test" && length(cloudflare_dns_record.additional_tunnel_origin) == 2
+    condition     = cloudflare_dns_record.tunnel_origin.name == "chise-session-origin.lucaszanoni.test" && length(cloudflare_dns_record.additional_tunnel_origin) == 2
     error_message = "the host tunnel must publish its primary session origin and every additional media origin through the same connector"
   }
 

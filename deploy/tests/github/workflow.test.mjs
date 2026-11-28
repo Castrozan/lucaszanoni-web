@@ -20,7 +20,7 @@ test("production deployment requires every GitHub verification job and only a ma
     "shell-e2e",
     "cloudflare-edge-module-test",
     "cloudflare-access-module-test",
-    "cloudflare-jarvis-tunnel-module-test",
+    "cloudflare-session-tunnel-module-test",
   ]) {
     assert.match(workflow, new RegExp(`\\n  ${job}:`));
     const needs = deployment.slice(
