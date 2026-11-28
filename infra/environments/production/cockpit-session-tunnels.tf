@@ -38,6 +38,6 @@ module "rin_session_tunnel" {
 }
 
 moved {
-  from = module.jarvis_session_tunnel
-  to   = module.chise_session_tunnel
+  from = module.jarvis_session_tunnel[0].cloudflare_zero_trust_tunnel_cloudflared.this
+  to   = module.chise_session_tunnel[0].cloudflare_zero_trust_tunnel_cloudflared.this
 }
