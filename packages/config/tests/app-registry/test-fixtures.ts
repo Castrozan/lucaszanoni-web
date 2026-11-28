@@ -179,6 +179,28 @@ export const stackLauncherApp: AppRegistryEntry = {
   },
 };
 
+export const stackWakeApp: AppRegistryEntry = {
+  id: "stack-wake",
+  mountPath: "/stack/wake/",
+  navigationLabel: "Stack wake",
+  description:
+    "Owner-only endpoint that pre-starts the on-demand arr-stack services, attached at the edge and gated by Cloudflare Access.",
+  showInCrossSectionNavigation: false,
+  status: "active",
+  accessModel: { environment: "private", audience: { kind: "owner" } },
+  accessApplicationProvisioning: {
+    kind: "inherited-from-parent-path",
+    parentMountPath: "/stack/",
+  },
+  origin: {
+    kind: "external-https",
+    originHost: "stack-wake-origin.lucaszanoni.com",
+    pathRewrite: "preserve",
+    forwardedBasePath: "",
+    trusted: false,
+  },
+};
+
 export const todaysApps: readonly AppRegistryEntry[] = [
   shellApp,
   usageDashboardApp,
@@ -192,5 +214,6 @@ export const todaysApps: readonly AppRegistryEntry[] = [
   dynamicIaCanvasApp,
   dynamicIaInterfacesApp,
   stackLauncherApp,
+  stackWakeApp,
   ingestApp,
 ];

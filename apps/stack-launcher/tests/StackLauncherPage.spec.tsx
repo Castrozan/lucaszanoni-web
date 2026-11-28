@@ -67,3 +67,30 @@ describe("StackLauncherPage", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("StackLauncherPage stack wake", () => {
+  it("asks the edge to pre-start the on-demand stack once when it opens", () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const { rerender } = render(<StackLauncherPage />);
+    rerender(<StackLauncherPage />);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/stack/wake/",
+      expect.objectContaining({ method: "GET", credentials: "same-origin" }),
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("still renders the launcher when the wake request fails", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    vi.stubEnv("VITE_ARR_STACK_TAILNET_HOST", "100.94.11.81");
+
+    render(<StackLauncherPage />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+});
