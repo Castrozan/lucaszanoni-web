@@ -194,7 +194,7 @@ export const stackWakeApp: AppRegistryEntry = {
   },
   origin: {
     kind: "external-https",
-    originHost: "jarvis-session-origin.lucaszanoni.com",
+    originHost: "chise-session-origin.lucaszanoni.com",
     pathRewrite: "preserve",
     forwardedBasePath: "",
     trusted: false,

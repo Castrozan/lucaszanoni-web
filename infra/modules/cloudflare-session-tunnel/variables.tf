@@ -7,8 +7,7 @@ variable "zone_name" {
 }
 
 variable "tunnel_name" {
-  type    = string
-  default = "lucaszanoni-jarvis-session"
+  type = string
 }
 
 variable "origin_hostname" {

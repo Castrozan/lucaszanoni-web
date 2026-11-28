@@ -1,6 +1,6 @@
-module "jarvis_session_tunnel" {
-  source = "../../modules/cloudflare-jarvis-tunnel"
-  count  = var.enable_jarvis_session_tunnel ? 1 : 0
+module "chise_session_tunnel" {
+  source = "../../modules/cloudflare-session-tunnel"
+  count  = var.enable_chise_session_tunnel ? 1 : 0
 
   depends_on = [module.access]
 
@@ -9,13 +9,14 @@ module "jarvis_session_tunnel" {
 
   cloudflare_account_id       = var.cloudflare_account_id
   zone_name                   = local.edge_serving_domain
-  origin_hostname             = "jarvis-session-origin.${local.edge_serving_domain}"
+  tunnel_name                 = "lucaszanoni-chise-session"
+  origin_hostname             = "chise-session-origin.${local.edge_serving_domain}"
   additional_origin_hostnames = values(local.arr_stack_media_hostnames)
   tunnel_secret               = var.jarvis_session_tunnel_secret
 }
 
 module "kira_session_tunnel" {
-  source = "../../modules/cloudflare-jarvis-tunnel"
+  source = "../../modules/cloudflare-session-tunnel"
   count  = var.enable_kira_session_tunnel ? 1 : 0
 
   cloudflare_account_id = var.cloudflare_account_id
@@ -26,7 +27,7 @@ module "kira_session_tunnel" {
 }
 
 module "rin_session_tunnel" {
-  source = "../../modules/cloudflare-jarvis-tunnel"
+  source = "../../modules/cloudflare-session-tunnel"
   count  = var.enable_rin_session_tunnel ? 1 : 0
 
   cloudflare_account_id = var.cloudflare_account_id
@@ -34,4 +35,9 @@ module "rin_session_tunnel" {
   tunnel_name           = "lucaszanoni-rin-session"
   origin_hostname       = "rin-session-origin.${local.edge_serving_domain}"
   tunnel_secret         = var.rin_session_tunnel_secret
+}
+
+moved {
+  from = module.jarvis_session_tunnel
+  to   = module.chise_session_tunnel
 }
