@@ -12,7 +12,7 @@ module "chise_session_tunnel" {
   tunnel_name                 = "lucaszanoni-chise-session"
   origin_hostname             = "chise-session-origin.${local.edge_serving_domain}"
   additional_origin_hostnames = values(local.arr_stack_media_hostnames)
-  tunnel_secret               = var.jarvis_session_tunnel_secret
+  tunnel_secret               = var.chise_session_tunnel_secret
 }
 
 module "kira_session_tunnel" {

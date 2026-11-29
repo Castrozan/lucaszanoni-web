@@ -25,7 +25,7 @@ test("maps all seven canonical fields to their named environment secrets", () =>
       ["cloudflare_account_id", "CLOUDFLARE_ACCOUNT_ID"],
       ["google_sso_client_id", "GOOGLE_SSO_CLIENT_ID"],
       ["google_sso_client_secret", "GOOGLE_SSO_CLIENT_SECRET"],
-      ["jarvis_session_tunnel_secret", "JARVIS_SESSION_TUNNEL_SECRET"],
+      ["chise_session_tunnel_secret", "CHISE_SESSION_TUNNEL_SECRET"],
       ["kira_session_tunnel_secret", "KIRA_SESSION_TUNNEL_SECRET"],
       ["rin_session_tunnel_secret", "RIN_SESSION_TUNNEL_SECRET"],
       ["owner_account_email", "OWNER_ACCOUNT_EMAIL"],

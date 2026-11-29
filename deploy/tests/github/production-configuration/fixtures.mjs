@@ -6,7 +6,7 @@ const secretValues = {
   cloudflare_account_id: accountId,
   google_sso_client_id: "synthetic-client-id.apps.example.test",
   google_sso_client_secret: "synthetic-client-secret-77aa",
-  jarvis_session_tunnel_secret: "synthetic-jarvis-secret-12bc",
+  chise_session_tunnel_secret: "synthetic-chise-secret-12bc",
   kira_session_tunnel_secret: "synthetic-kira-secret-90de",
   rin_session_tunnel_secret: "synthetic-rin-secret-55fa",
   owner_account_email: "owner-synthetic@example.test",
