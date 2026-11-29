@@ -34,17 +34,9 @@ jobs:
         run: node deploy/terraform-state/prepare-r2-state-backend.mjs "$TERRAFORM_STATE_BUCKET"
       - name: Initialize the R2 backend
         run: tofu -chdir="$TERRAFORM_WORKING_DIRECTORY" init -input=false -no-color > /dev/null
-      - name: Move the tunnel's state addresses into the chise module
+      - name: Drop the stale data source left under the previous module address
         working-directory: ${{ env.TERRAFORM_WORKING_DIRECTORY }}
         run: |
-          previous_module='module.jarvis_session_tunnel[0]'
-          current_module='module.chise_session_tunnel[0]'
-          tofu state list | grep -F session_tunnel
-          for resource in cloudflare_zero_trust_tunnel_cloudflared.this cloudflare_dns_record.additional_tunnel_origin; do
-            tofu state mv "$previous_module.$resource" "$current_module.$resource"
-          done
-          if tofu state list | grep -qxF "$previous_module.cloudflare_dns_record.tunnel_origin"; then
-            tofu state rm "$previous_module.cloudflare_dns_record.tunnel_origin"
-          fi
+          tofu state rm 'module.jarvis_session_tunnel[0].data.cloudflare_zone.this'
           tofu state list | grep -F session_tunnel
           ! tofu state list | grep -qF jarvis_session_tunnel
