@@ -62,6 +62,8 @@ resource "cloudflare_zero_trust_access_application" "app" {
 
   allowed_idps              = local.google_sso_enabled ? local.google_identity_provider_ids : null
   auto_redirect_to_identity = local.google_sso_enabled ? true : null
+  enable_binding_cookie     = false
+  options_preflight_bypass  = false
 
   policies = [
     {

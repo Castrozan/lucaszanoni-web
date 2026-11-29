@@ -32,14 +32,6 @@ resource "cloudflare_zone_setting" "always_use_https" {
   value      = "on"
 }
 
-removed {
-  from = cloudflare_workers_script.edge_router
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 resource "cloudflare_workers_route" "edge_router_catch_all" {
   zone_id = data.cloudflare_zone.this.id
   pattern = "${var.zone_name}/*"

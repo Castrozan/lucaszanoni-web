@@ -22,7 +22,7 @@ Google SSO is backed by an OAuth 2.0 Web Client in the owner's Google Cloud cons
 
 The Worker deployer in `deploy-site` does not read, rotate, or apply the Google OAuth fields. Sign-in works through the Google identity provider configured in Cloudflare Access. The module inputs and their defaults in this repository are not proof of current live state.
 
-This deployment does not consume the GitHub secrets named `GOOGLE_SSO_*`. Their values were not read, and they must not be assumed current. Verify them separately against the active OAuth client before any use.
+This deployment does not consume the GitHub secrets named `GOOGLE_SSO_*`. Verify them against the active OAuth client before any use: a token request with a dummy authorization code returns `invalid_grant` when the client id and secret are valid and `invalid_client` when they are not.
 
 Changing Google SSO credentials is a separate, explicit owner operation against the active Google and Cloudflare configuration. It is not part of the Worker deploy, not a broad production Terraform apply, and not secret creation with `gcloud`. Both Terraform inputs are sensitive and default to empty values. Never commit credential values.
 
