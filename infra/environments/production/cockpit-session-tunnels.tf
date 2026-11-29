@@ -36,13 +36,3 @@ module "rin_session_tunnel" {
   origin_hostname       = "rin-session-origin.${local.edge_serving_domain}"
   tunnel_secret         = var.rin_session_tunnel_secret
 }
-
-moved {
-  from = module.jarvis_session_tunnel[0].cloudflare_zero_trust_tunnel_cloudflared.this
-  to   = module.chise_session_tunnel[0].cloudflare_zero_trust_tunnel_cloudflared.this
-}
-
-moved {
-  from = module.jarvis_session_tunnel[0].cloudflare_dns_record.additional_tunnel_origin
-  to   = module.chise_session_tunnel[0].cloudflare_dns_record.additional_tunnel_origin
-}
