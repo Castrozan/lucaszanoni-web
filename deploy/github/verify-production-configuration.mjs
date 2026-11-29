@@ -9,8 +9,8 @@ export const productionConfigurationFields = [
     secretName: "GOOGLE_SSO_CLIENT_SECRET",
   },
   {
-    field: "jarvis_session_tunnel_secret",
-    secretName: "JARVIS_SESSION_TUNNEL_SECRET",
+    field: "chise_session_tunnel_secret",
+    secretName: "CHISE_SESSION_TUNNEL_SECRET",
   },
   {
     field: "kira_session_tunnel_secret",
