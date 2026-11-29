@@ -1,0 +1,50 @@
+name: move-chise-session-tunnel-state
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  move-state-addresses:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      TERRAFORM_WORKING_DIRECTORY: infra/environments/production
+      TERRAFORM_STATE_BUCKET: lucaszanoni-web-terraform-state
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.11.8
+          tofu_wrapper: false
+      - name: Probe R2 and ensure the state bucket
+        run: node deploy/terraform-state/prepare-r2-state-backend.mjs "$TERRAFORM_STATE_BUCKET"
+      - name: Initialize the R2 backend
+        run: tofu -chdir="$TERRAFORM_WORKING_DIRECTORY" init -input=false -no-color > /dev/null
+      - name: Move the tunnel's state addresses into the chise module
+        working-directory: ${{ env.TERRAFORM_WORKING_DIRECTORY }}
+        run: |
+          previous_module='module.jarvis_session_tunnel[0]'
+          current_module='module.chise_session_tunnel[0]'
+          tofu state list | grep -F session_tunnel
+          for resource in cloudflare_zero_trust_tunnel_cloudflared.this cloudflare_dns_record.additional_tunnel_origin; do
+            tofu state mv "$previous_module.$resource" "$current_module.$resource"
+          done
+          if tofu state list | grep -qxF "$previous_module.cloudflare_dns_record.tunnel_origin"; then
+            tofu state rm "$previous_module.cloudflare_dns_record.tunnel_origin"
+          fi
+          tofu state list | grep -F session_tunnel
+          ! tofu state list | grep -qF jarvis_session_tunnel
