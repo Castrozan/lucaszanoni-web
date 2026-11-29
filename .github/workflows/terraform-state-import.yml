@@ -29,11 +29,6 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_IN_AUTOMATION: "true"
       TF_INPUT: "false"
-      TF_VAR_enable_cloudflare_edge: ${{ vars.ENABLE_CLOUDFLARE_EDGE || 'false' }}
-      TF_VAR_enable_dotcom_canonical: ${{ vars.ENABLE_DOTCOM_CANONICAL || 'false' }}
-      TF_VAR_enable_chise_session_tunnel: ${{ vars.ENABLE_CHISE_SESSION_TUNNEL || 'false' }}
-      TF_VAR_enable_kira_session_tunnel: ${{ vars.ENABLE_KIRA_SESSION_TUNNEL || 'false' }}
-      TF_VAR_enable_rin_session_tunnel: ${{ vars.ENABLE_RIN_SESSION_TUNNEL || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
