@@ -3,12 +3,12 @@ import { buildPlatformStatusBarModel } from "../../src/status-bar/platformStatus
 import type { StatusBarLinkWindowModel } from "../../src/status-bar/statusBarModel";
 
 describe("buildPlatformStatusBarModel", () => {
-  it("builds the reports session with its four declared windows and only the current one flagged active", () => {
+  it("builds the reports session with its five declared windows and only the current one flagged active", () => {
     const model = buildPlatformStatusBarModel(
       "/engineering/dotfiles/reports/quality",
     );
     expect(model.sessionLabel).toBe("Reports");
-    expect(model.windows).toHaveLength(4);
+    expect(model.windows).toHaveLength(5);
 
     const linkWindows = model.windows.filter(
       (window): window is StatusBarLinkWindowModel => window.kind === "link",
@@ -19,6 +19,7 @@ describe("buildPlatformStatusBarModel", () => {
       "/engineering/dotfiles/reports/quality",
       "/engineering/dotfiles/reports/baseline",
       "/engineering/dotfiles/reports/coverage",
+      "/engineering/dotfiles/reports/latency",
     ]);
 
     const activeWindows = model.windows.filter((window) => window.isActive);
