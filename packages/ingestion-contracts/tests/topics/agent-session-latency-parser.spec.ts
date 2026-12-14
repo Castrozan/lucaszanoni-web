@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { agentSessionLatencyContract } from "../../src/topics/agent-session-latency/agent-session-latency-contract";
 import { parseAgentSessionLatencyPayload } from "../../src/topics/agent-session-latency/agent-session-latency-parser";
 import { IngestionContractViolationError } from "../../src/ingestion-types";
 import { agentSessionLatencyPayloadFixture } from "../ingestion-test-fixtures";
@@ -23,6 +24,13 @@ describe("parseAgentSessionLatencyPayload", () => {
       "codex",
     ]);
     expect(payload.harnesses[0]?.days[0]?.activeSeconds).toBe(7200.5);
+  });
+
+  it("keys the latest snapshot of each machine by the machine label the payload carries", () => {
+    const payload = parseAgentSessionLatencyPayload(validPayload);
+    expect(agentSessionLatencyContract.readMachineLabel?.(payload)).toBe(
+      "71fc83e765e0",
+    );
   });
 
   it("accepts a harness that has no days in the window", () => {

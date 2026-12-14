@@ -23,4 +23,5 @@ export interface IngestionTopicContract<Payload> {
   readonly description: string;
   readonly payloadSchema: IngestionPayloadSchema;
   readonly parsePayload: (value: unknown) => Payload;
+  readMachineLabel?(payload: Payload): string;
 }

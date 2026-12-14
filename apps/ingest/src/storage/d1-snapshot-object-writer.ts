@@ -9,6 +9,7 @@ import {
   buildLatestPointerStatement,
   buildObjectWriteStatements,
 } from "./stored-object-statements";
+import { buildMachineLatestPointerScope } from "./machine-latest-pointer-scope";
 import { buildSupersededOverviewReportTreeDeletions } from "./superseded-overview-report-trees";
 
 const EVENT_CONTENT_TYPE = "application/json";
@@ -28,7 +29,7 @@ export function createD1SnapshotObjectWriter(
   database: SnapshotDatabase,
 ): SnapshotObjectWriter {
   return {
-    async writeSnapshot({ eventObjectKey, record }) {
+    async writeSnapshot({ eventObjectKey, record, machineLabel }) {
       const producedAtEpoch = Date.parse(record.event.producedAt);
       if (Number.isNaN(producedAtEpoch)) {
         throw new Error(
@@ -48,6 +49,19 @@ export function createD1SnapshotObjectWriter(
           eventObjectKey,
           producedAtEpoch,
         ),
+        ...(machineLabel === undefined
+          ? []
+          : [
+              buildLatestPointerStatement(
+                database,
+                buildMachineLatestPointerScope(
+                  record.event.topic,
+                  machineLabel,
+                ),
+                eventObjectKey,
+                producedAtEpoch,
+              ),
+            ]),
         ...buildReportRetentionStatements(database, record),
       ]);
     },

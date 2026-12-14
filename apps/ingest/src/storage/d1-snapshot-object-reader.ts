@@ -3,12 +3,16 @@ import {
   type SnapshotObjectReader,
   type StoredSnapshotObject,
 } from "../snapshot-object-reader";
+import { readLatestPerMachineRecords } from "./d1-latest-per-machine-reader";
 import { readRawSnapshotAggregate } from "./d1-raw-snapshot-aggregate-reader";
 import { bytesFromDatabaseValue, concatenateChunks } from "./object-chunking";
 import type { SnapshotDatabase } from "./snapshot-database";
 
 const LATEST_OBJECT_KEY_PATTERN =
   /^snapshots\/([A-Za-z0-9][A-Za-z0-9._-]*)\/latest\.json$/;
+
+const LATEST_PER_MACHINE_OBJECT_KEY_PATTERN =
+  /^snapshots\/([A-Za-z0-9][A-Za-z0-9._-]*)\/latest-per-machine\.json$/;
 
 const OBJECT_BY_KEY_SQL = `SELECT o.content_type AS content_type, o.byte_length AS byte_length, c.bytes AS bytes
 FROM snapshot_objects o
@@ -62,6 +66,11 @@ export function createD1SnapshotObjectReader(
     async readSnapshotObject(objectKey) {
       if (objectKey === MACHINE_USAGE_AGGREGATE_OBJECT_KEY) {
         return readRawSnapshotAggregate(database);
+      }
+      const latestPerMachineMatch =
+        LATEST_PER_MACHINE_OBJECT_KEY_PATTERN.exec(objectKey);
+      if (latestPerMachineMatch?.[1] !== undefined) {
+        return readLatestPerMachineRecords(database, latestPerMachineMatch[1]);
       }
       const latestMatch = LATEST_OBJECT_KEY_PATTERN.exec(objectKey);
       return latestMatch?.[1] === undefined

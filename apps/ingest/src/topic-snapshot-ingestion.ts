@@ -1,6 +1,7 @@
 import {
   IngestionContractViolationError,
   buildIngestedSnapshotRecord,
+  buildLatestPerMachineSnapshotObjectKey,
   buildLatestSnapshotObjectKey,
   buildSnapshotEventObjectKey,
   findIngestionTopicContract,
@@ -19,8 +20,13 @@ export interface TopicSnapshotIngestionDependencies {
   readonly readCurrentTimestamp: () => string;
 }
 
-interface PreparedSnapshotWrite extends SnapshotWrite {
-  readonly latestObjectKey: string;
+interface PreparedSnapshotWrite {
+  readonly snapshotWrite: SnapshotWrite;
+  readonly storedObjectKeys: {
+    readonly eventObjectKey: string;
+    readonly latestObjectKey: string;
+    readonly latestPerMachineObjectKey?: string;
+  };
   readonly schemaVersion: number;
 }
 
@@ -48,14 +54,30 @@ function prepareSnapshotWrite(
     parseRequestBodyAsJson(requestBody),
   );
   const eventIdentifier = event.source?.commit ?? event.producer;
+  const eventObjectKey = buildSnapshotEventObjectKey(
+    event.topic,
+    event.producedAt,
+    eventIdentifier,
+  );
+  const record = buildIngestedSnapshotRecord(event, receivedAt);
+  const latestObjectKey = buildLatestSnapshotObjectKey(event.topic);
+  const machineLabel = contract.readMachineLabel?.(event.payload);
+  if (machineLabel === undefined) {
+    return {
+      snapshotWrite: { eventObjectKey, record },
+      storedObjectKeys: { eventObjectKey, latestObjectKey },
+      schemaVersion: event.schemaVersion,
+    };
+  }
   return {
-    record: buildIngestedSnapshotRecord(event, receivedAt),
-    eventObjectKey: buildSnapshotEventObjectKey(
-      event.topic,
-      event.producedAt,
-      eventIdentifier,
-    ),
-    latestObjectKey: buildLatestSnapshotObjectKey(event.topic),
+    snapshotWrite: { eventObjectKey, record, machineLabel },
+    storedObjectKeys: {
+      eventObjectKey,
+      latestObjectKey,
+      latestPerMachineObjectKey: buildLatestPerMachineSnapshotObjectKey(
+        event.topic,
+      ),
+    },
     schemaVersion: event.schemaVersion,
   };
 }
@@ -88,10 +110,9 @@ export async function ingestTopicSnapshot(
   }
 
   try {
-    await dependencies.snapshotObjectWriter.writeSnapshot({
-      eventObjectKey: prepared.eventObjectKey,
-      record: prepared.record,
-    });
+    await dependencies.snapshotObjectWriter.writeSnapshot(
+      prepared.snapshotWrite,
+    );
   } catch (writeFailure) {
     return refuse(
       502,
@@ -104,8 +125,7 @@ export async function ingestTopicSnapshot(
     body: {
       topic,
       schemaVersion: prepared.schemaVersion,
-      eventObjectKey: prepared.eventObjectKey,
-      latestObjectKey: prepared.latestObjectKey,
+      ...prepared.storedObjectKeys,
     },
   };
 }

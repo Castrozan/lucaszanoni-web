@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
 import {
   buildLatestSnapshotObjectKey,
   parseIngestedSnapshotRecordForTopic,
   type IngestionTopicContract,
 } from "@platform/ingestion-contracts";
-import {
-  transitionSnapshotLoadState,
-  type IngestedSnapshot,
-  type IngestedSnapshotLoadState,
+import type {
+  IngestedSnapshot,
+  IngestedSnapshotLoadState,
 } from "./ingested-snapshot-state";
+import { useSnapshotDocument } from "./snapshot-document-loader";
 
 export interface IngestedSnapshotSource<PayloadShape> {
   readonly snapshotUrl: string;
@@ -16,6 +15,22 @@ export interface IngestedSnapshotSource<PayloadShape> {
     value: unknown,
   ) => IngestedSnapshot<PayloadShape> | null;
   readonly useSnapshot: () => IngestedSnapshotLoadState<PayloadShape>;
+}
+
+export function readIngestedSnapshot<PayloadShape>(
+  contract: IngestionTopicContract<PayloadShape>,
+  value: unknown,
+): IngestedSnapshot<PayloadShape> | null {
+  try {
+    const record = parseIngestedSnapshotRecordForTopic(contract, value);
+    return {
+      receivedAt: record.receivedAt,
+      producedAt: record.event.producedAt,
+      payload: record.event.payload,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function createIngestedSnapshotSource<PayloadShape>(
@@ -28,56 +43,16 @@ export function createIngestedSnapshotSource<PayloadShape>(
   ).toString();
 
   function readSnapshot(value: unknown): IngestedSnapshot<PayloadShape> | null {
-    try {
-      const record = parseIngestedSnapshotRecordForTopic(contract, value);
-      return {
-        receivedAt: record.receivedAt,
-        producedAt: record.event.producedAt,
-        payload: record.event.payload,
-      };
-    } catch {
-      return null;
-    }
+    return readIngestedSnapshot(contract, value);
   }
 
-  async function observeSnapshot(
-    signal: AbortSignal,
-  ): Promise<IngestedSnapshotLoadState<PayloadShape>> {
-    let response: Response;
-    try {
-      response = await fetch(snapshotUrl, {
-        signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
-        cache: "no-store",
-      });
-    } catch {
-      return { status: "unavailable" };
-    }
-    if (response.status === 404) return { status: "missing" };
-    if (!response.ok) return { status: "unavailable" };
-    try {
-      const snapshot = readSnapshot(await response.json());
-      return snapshot ? { status: "ready", snapshot } : { status: "malformed" };
-    } catch {
-      return { status: "malformed" };
-    }
+  function readReadyState(value: unknown) {
+    const snapshot = readSnapshot(value);
+    return snapshot ? { status: "ready" as const, snapshot } : null;
   }
 
   function useSnapshot(): IngestedSnapshotLoadState<PayloadShape> {
-    const [state, setState] = useState<IngestedSnapshotLoadState<PayloadShape>>(
-      { status: "loading" },
-    );
-    useEffect(() => {
-      const requestGeneration = new AbortController();
-      setState((current) =>
-        transitionSnapshotLoadState(current, { status: "loading" }),
-      );
-      void observeSnapshot(requestGeneration.signal).then((observed) => {
-        if (!requestGeneration.signal.aborted)
-          setState((current) => transitionSnapshotLoadState(current, observed));
-      });
-      return () => requestGeneration.abort();
-    }, []);
-    return state;
+    return useSnapshotDocument(snapshotUrl, readReadyState);
   }
 
   return { snapshotUrl, readSnapshot, useSnapshot };

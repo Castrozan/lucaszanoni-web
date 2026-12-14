@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import { SessionLatencyPage } from "../../src/components/SessionLatencyPage";
-import { agentSessionLatencySnapshotUrl } from "../../src/data/agent-session-latency-snapshot";
+import { agentSessionLatencyMachineSnapshotsUrl } from "../../src/data/agent-session-latency-snapshot";
 
 const ingestedRecord = {
   receivedAt: "2026-12-13T21:30:09.000Z",
@@ -86,6 +87,67 @@ const ingestedRecord = {
   },
 };
 
+const otherMachineRecord = {
+  receivedAt: "2026-12-13T09:00:04.000Z",
+  event: {
+    ...ingestedRecord.event,
+    producedAt: "2026-12-13T09:00:02.000Z",
+    payload: {
+      recordedAt: "2026-12-13T09:00:00Z",
+      machineLabel: "44311640c9af",
+      windowDays: 21,
+      harnesses: [
+        {
+          harness: "claude",
+          days: [
+            {
+              day: "2026-12-05",
+              sessionCount: 2,
+              activeSeconds: 1800,
+              modelSeconds: 900,
+              toolBlockedSeconds: 900,
+              delegationSeconds: 0,
+              harnessGapSeconds: 0,
+            },
+          ],
+        },
+        {
+          harness: "opencode",
+          days: [
+            {
+              day: "2026-12-04",
+              sessionCount: 1,
+              activeSeconds: 3600,
+              modelSeconds: 1800,
+              toolBlockedSeconds: 1800,
+              delegationSeconds: 0,
+              harnessGapSeconds: 0,
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
+const staleMachineRecord = {
+  ...otherMachineRecord,
+  event: {
+    ...otherMachineRecord.event,
+    payload: {
+      ...otherMachineRecord.event.payload,
+      recordedAt: "2026-12-10T09:00:00Z",
+      machineLabel: "961d49af71cf",
+    },
+  },
+};
+
+function tableRowsIn(container: HTMLElement): (string | null)[][] {
+  return Array.from(container.querySelectorAll("tbody tr")).map((row) =>
+    Array.from(row.querySelectorAll("td")).map((cell) => cell.textContent),
+  );
+}
+
 function figuresIn(section: HTMLElement): string[][] {
   return Array.from(section.querySelectorAll("dl > div")).map((figure) =>
     Array.from(figure.querySelectorAll("dt, dd")).map(
@@ -107,7 +169,7 @@ function stubFetchResponding(response: {
         status: response.status,
         json: () =>
           Promise.resolve(
-            requestedUrl === agentSessionLatencySnapshotUrl
+            requestedUrl === agentSessionLatencyMachineSnapshotsUrl
               ? response.body
               : null,
           ),
@@ -117,11 +179,14 @@ function stubFetchResponding(response: {
 }
 
 beforeEach(() => {
-  stubFetchResponding({ ok: true, status: 200, body: ingestedRecord });
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-13T22:00:00Z"));
+  stubFetchResponding({ ok: true, status: 200, body: [ingestedRecord] });
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -134,12 +199,140 @@ describe("SessionLatencyPage", () => {
     expect(screen.getByRole("status").textContent).toBe("loading snapshot");
   });
 
-  it("shows the machine, the recording moment and the window of the snapshot", async () => {
+  it("shows the recording moment and the window of the combined view", async () => {
     render(<SessionLatencyPage />);
 
-    await waitFor(() => expect(screen.getByText("71fc83e765e0")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("1 machine")).toBeTruthy());
+    expect(
+      screen.getByText("newest recorded 2026-12-13 21:30 UTC"),
+    ).toBeTruthy();
+    expect(screen.getByText("14 day window")).toBeTruthy();
+  });
+
+  it("shows the machine, the recording moment and the window once that machine is picked", async () => {
+    render(<SessionLatencyPage />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "71fc83e765e0" }),
+    );
+
+    expect(screen.getByText(/^machine/).textContent).toBe(
+      "machine 71fc83e765e0",
+    );
     expect(screen.getByText("recorded 2026-12-13 21:30 UTC")).toBeTruthy();
     expect(screen.getByText("14 day window")).toBeTruthy();
+  });
+
+  it("offers the combined view and every machine ranked by label, the combined view first", async () => {
+    stubFetchResponding({
+      ok: true,
+      status: 200,
+      body: [ingestedRecord, otherMachineRecord],
+    });
+    render(<SessionLatencyPage />);
+
+    const picker = await screen.findByRole("group", { name: "machines" });
+    const choices = within(picker).getAllByRole("button");
+    expect(choices.map((choice) => choice.textContent)).toEqual([
+      "all machines",
+      "44311640c9af",
+      "71fc83e765e0",
+    ]);
+    expect(
+      choices.map((choice) => choice.getAttribute("aria-pressed")),
+    ).toEqual(["true", "false", "false"]);
+    expect(screen.getByText("2 machines combined")).toBeTruthy();
+    expect(screen.getByText("21 day window")).toBeTruthy();
+  });
+
+  it("sums each day's seconds over the machines before taking shares", async () => {
+    stubFetchResponding({
+      ok: true,
+      status: 200,
+      body: [ingestedRecord, otherMachineRecord],
+    });
+    render(<SessionLatencyPage />);
+
+    const claudeSection = await screen.findByRole("region", { name: "claude" });
+    expect(tableRowsIn(claudeSection)[1]).toEqual([
+      "2026-12-05",
+      "5",
+      "2.5",
+      "50.0%",
+      "43.3%",
+      "8.0%",
+      "6.7%",
+    ]);
+    expect(
+      await screen.findByRole("region", { name: "opencode" }),
+    ).toBeTruthy();
+  });
+
+  it("shows only the picked machine's harnesses and days", async () => {
+    stubFetchResponding({
+      ok: true,
+      status: 200,
+      body: [ingestedRecord, otherMachineRecord],
+    });
+    render(<SessionLatencyPage />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "44311640c9af" }),
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "44311640c9af" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.queryByRole("region", { name: "codex" })).toBeNull();
+    const claudeSection = screen.getByRole("region", { name: "claude" });
+    expect(tableRowsIn(claudeSection)).toEqual([
+      ["2026-12-05", "2", "0.5", "50.0%", "50.0%", "0.0%", "0.0%"],
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "all machines" }));
+
+    expect(screen.getByRole("region", { name: "codex" })).toBeTruthy();
+  });
+
+  it("marks a machine whose snapshot is older than 48 hours stale without hiding it", async () => {
+    stubFetchResponding({
+      ok: true,
+      status: 200,
+      body: [ingestedRecord, staleMachineRecord],
+    });
+    render(<SessionLatencyPage />);
+
+    const staleChoice = await screen.findByRole("button", {
+      name: "961d49af71cf stale",
+    });
+    expect(
+      screen.getByRole("button", { name: "71fc83e765e0" }).textContent,
+    ).toBe("71fc83e765e0");
+    expect(
+      screen.getByText(/stale, recorded over 48 h ago, last recorded/)
+        .textContent,
+    ).toBe(
+      "961d49af71cf stale, recorded over 48 h ago, last recorded 2026-12-10 09:00 UTC",
+    );
+    expect(screen.getByText("2 machines combined")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "opencode" })).toBeTruthy();
+
+    fireEvent.click(staleChoice);
+
+    expect(screen.getByText("stale, recorded over 48 h ago")).toBeTruthy();
+    expect(screen.getByText("recorded 2026-12-10 09:00 UTC")).toBeTruthy();
+  });
+
+  it("calls a machine fresh until its snapshot is 48 hours old", async () => {
+    vi.setSystemTime(new Date("2026-12-15T21:30:00Z"));
+    render(<SessionLatencyPage />);
+
+    expect(
+      (await screen.findByRole("button", { name: "71fc83e765e0" })).textContent,
+    ).toBe("71fc83e765e0");
+    expect(screen.queryByText(/stale/)).toBeNull();
   });
 
   it("compares each harness tool-blocked share over the latest 7 days with the 7 before them next to the target", async () => {
@@ -220,10 +413,7 @@ describe("SessionLatencyPage", () => {
     const { container } = render(<SessionLatencyPage />);
 
     await waitFor(() => expect(screen.getByText("claude")).toBeTruthy());
-    const rows = Array.from(container.querySelectorAll("tbody tr")).map((row) =>
-      Array.from(row.querySelectorAll("td")).map((cell) => cell.textContent),
-    );
-    expect(rows).toEqual([
+    expect(tableRowsIn(container)).toEqual([
       ["2026-12-06", "0", "0.0", "–", "–", "–", "–"],
       ["2026-12-05", "3", "2.0", "50.0%", "41.7%", "10.0%", "8.3%"],
       ["2026-12-04", "1", "0.5", "50.0%", "0.0%", "0.0%", "50.0%"],
@@ -278,16 +468,18 @@ describe("SessionLatencyPage", () => {
     stubFetchResponding({
       ok: true,
       status: 200,
-      body: {
-        ...ingestedRecord,
-        event: {
-          ...ingestedRecord.event,
-          payload: {
-            ...ingestedRecord.event.payload,
-            harnesses: [{ harness: "codex", days: [] }],
+      body: [
+        {
+          ...ingestedRecord,
+          event: {
+            ...ingestedRecord.event,
+            payload: {
+              ...ingestedRecord.event.payload,
+              harnesses: [{ harness: "codex", days: [] }],
+            },
           },
         },
-      },
+      ],
     });
     render(<SessionLatencyPage />);
 
@@ -310,8 +502,19 @@ describe("SessionLatencyPage", () => {
     expect(screen.queryByText("14 day window")).toBeNull();
   });
 
+  it("says nothing was ingested when no machine has published", async () => {
+    stubFetchResponding({ ok: true, status: 200, body: [] });
+    render(<SessionLatencyPage />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        "nothing ingested yet",
+      ),
+    );
+  });
+
   it("says the snapshot is malformed when the record breaks the contract", async () => {
-    stubFetchResponding({ ok: true, status: 200, body: { invalid: true } });
+    stubFetchResponding({ ok: true, status: 200, body: [{ invalid: true }] });
     render(<SessionLatencyPage />);
 
     await waitFor(() =>
