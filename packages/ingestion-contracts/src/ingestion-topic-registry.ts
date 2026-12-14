@@ -2,6 +2,7 @@ import {
   IngestionContractViolationError,
   type IngestionTopicContract,
 } from "./ingestion-types";
+import { agentSessionLatencyContract } from "./topics/agent-session-latency/agent-session-latency-contract";
 import { claudeUsageContract } from "./topics/claude-usage/claude-usage-contract";
 import { testBaselineContract } from "./topics/test-baseline/test-baseline-contract";
 import { testCoverageContract } from "./topics/test-coverage/test-coverage-contract";
@@ -15,6 +16,7 @@ export const INGESTION_TOPIC_CONTRACTS: readonly IngestionTopicContract<unknown>
     testCoverageContract,
     testQualityContract,
     qualityOverviewContract,
+    agentSessionLatencyContract,
   ];
 
 export function findIngestionTopicContract(

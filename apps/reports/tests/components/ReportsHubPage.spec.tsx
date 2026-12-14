@@ -13,6 +13,7 @@ describe("ReportsHubPage", () => {
     expect(linkHrefs).toContain("/engineering/dotfiles/reports/baseline/");
     expect(linkHrefs).toContain("/engineering/dotfiles/reports/quality/");
     expect(linkHrefs).toContain("/engineering/dotfiles/reports/coverage/");
+    expect(linkHrefs).toContain("/engineering/dotfiles/reports/latency/");
     expect(linkHrefs).toContain("/engineering/dotfiles/claude/usage/");
   });
 

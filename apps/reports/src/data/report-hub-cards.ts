@@ -42,6 +42,13 @@ export function buildReportHubCards(): ReportHubCard[] {
       href: `${REPORTS_MOUNT_PATH}coverage/`,
     },
     {
+      id: "latency",
+      title: "agent session latency",
+      description:
+        "Where coding agent session time goes on one machine each day: model, tool-blocked, subagent wait and harness gap shares of active time, per harness.",
+      href: `${REPORTS_MOUNT_PATH}latency/`,
+    },
+    {
       id: "usage",
       title: "token usage across accounts",
       description:

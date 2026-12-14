@@ -10,6 +10,7 @@ describe("buildReportHubCards", () => {
       "baseline",
       "quality",
       "coverage",
+      "latency",
       "usage",
       "topics",
     ]);
@@ -50,6 +51,7 @@ describe("buildReportHubCards", () => {
     expect(hrefById.baseline).toBe("/engineering/dotfiles/reports/baseline/");
     expect(hrefById.quality).toBe("/engineering/dotfiles/reports/quality/");
     expect(hrefById.coverage).toBe("/engineering/dotfiles/reports/coverage/");
+    expect(hrefById.latency).toBe("/engineering/dotfiles/reports/latency/");
     expect(hrefById.topics).toBe("/engineering/dotfiles/reports/topics/");
   });
 

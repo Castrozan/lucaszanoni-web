@@ -169,3 +169,44 @@ export const claudeUsageEventFixture = {
 } as const;
 
 export const claudeUsagePayloadFixture = claudeUsageEventFixture.payload;
+
+export const agentSessionLatencyEventFixture = {
+  topic: "agent-session-latency",
+  schemaVersion: 1,
+  producedAt: "2026-12-13T21:30:02.410Z",
+  producer: "dotfiles-session-latency-exporter",
+  payload: {
+    recordedAt: "2026-12-13T21:30:00Z",
+    machineLabel: "71fc83e765e0",
+    windowDays: 14,
+    harnesses: [
+      {
+        harness: "claude",
+        days: [
+          {
+            day: "2026-12-05",
+            sessionCount: 3,
+            activeSeconds: 7200.5,
+            modelSeconds: 3000,
+            toolBlockedSeconds: 4000.2,
+            delegationSeconds: 500,
+            harnessGapSeconds: 200.3,
+          },
+          {
+            day: "2026-12-06",
+            sessionCount: 1,
+            activeSeconds: 1800,
+            modelSeconds: 900,
+            toolBlockedSeconds: 600,
+            delegationSeconds: 0,
+            harnessGapSeconds: 300,
+          },
+        ],
+      },
+      { harness: "codex", days: [] },
+    ],
+  },
+} as const;
+
+export const agentSessionLatencyPayloadFixture =
+  agentSessionLatencyEventFixture.payload;

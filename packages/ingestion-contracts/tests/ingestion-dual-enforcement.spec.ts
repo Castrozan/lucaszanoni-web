@@ -5,6 +5,7 @@ import ingestionEventSchema from "../src/ingestion-event.schema.json";
 import { parseIngestionEvent } from "../src/ingestion-event-parser";
 import { INGESTION_TOPIC_CONTRACTS } from "../src/ingestion-topic-registry";
 import {
+  agentSessionLatencyEventFixture,
   claudeUsageEventFixture,
   testBaselineEventFixture,
   testCoverageEventFixture,
@@ -103,6 +104,131 @@ const referenceEvents: readonly {
   { label: "dotfiles-test-coverage", event: testCoverageEventFixture },
   { label: "dotfiles-test-quality", event: testQualityEventFixture },
   { label: "claude-usage", event: claudeUsageEventFixture },
+  { label: "agent-session-latency", event: agentSessionLatencyEventFixture },
+];
+
+const latencyDay = agentSessionLatencyEventFixture.payload.harnesses[0].days[0];
+
+function latencyPayloadWithDay(day: Record<string, unknown>) {
+  return {
+    ...agentSessionLatencyEventFixture.payload,
+    harnesses: [{ harness: "claude", days: [day] }],
+  };
+}
+
+const latencyStructurallyInvalidPayloads: readonly {
+  readonly label: string;
+  readonly payload: Record<string, unknown>;
+}[] = [
+  {
+    label: "an unknown payload property",
+    payload: { ...agentSessionLatencyEventFixture.payload, hostname: "kira" },
+  },
+  {
+    label: "an unknown property on a harness",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [{ harness: "claude", days: [], version: 2 }],
+    },
+  },
+  {
+    label: "an unknown property on a day",
+    payload: latencyPayloadWithDay({ ...latencyDay, tokens: 4 }),
+  },
+  {
+    label: "a day missing a field",
+    payload: latencyPayloadWithDay(
+      (({ harnessGapSeconds: _omitted, ...rest }) => rest)(latencyDay),
+    ),
+  },
+  {
+    label: "an empty machine label",
+    payload: { ...agentSessionLatencyEventFixture.payload, machineLabel: "" },
+  },
+  {
+    label: "a machine label past sixty four characters",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      machineLabel: "m".repeat(65),
+    },
+  },
+  {
+    label: "a window of zero days",
+    payload: { ...agentSessionLatencyEventFixture.payload, windowDays: 0 },
+  },
+  {
+    label: "a window past ninety days",
+    payload: { ...agentSessionLatencyEventFixture.payload, windowDays: 91 },
+  },
+  {
+    label: "a fractional window",
+    payload: { ...agentSessionLatencyEventFixture.payload, windowDays: 14.5 },
+  },
+  {
+    label: "no harness at all",
+    payload: { ...agentSessionLatencyEventFixture.payload, harnesses: [] },
+  },
+  {
+    label: "more than eight harnesses",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: Array.from({ length: 9 }, (_, index) => ({
+        harness: `harness-${index}`,
+        days: [],
+      })),
+    },
+  },
+  {
+    label: "an empty harness name",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [{ harness: "", days: [] }],
+    },
+  },
+  {
+    label: "a harness name past thirty two characters",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [{ harness: "h".repeat(33), days: [] }],
+    },
+  },
+  {
+    label: "more than ninety days for one harness",
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [
+        {
+          harness: "claude",
+          days: Array.from({ length: 91 }, (_, offset) => ({
+            ...latencyDay,
+            day: new Date(Date.UTC(2026, 0, 1 + offset))
+              .toISOString()
+              .slice(0, 10),
+          })),
+        },
+      ],
+    },
+  },
+  {
+    label: "a day that is not written YYYY-MM-DD",
+    payload: latencyPayloadWithDay({ ...latencyDay, day: "12/05/2026" }),
+  },
+  {
+    label: "a fractional session count",
+    payload: latencyPayloadWithDay({ ...latencyDay, sessionCount: 1.5 }),
+  },
+  {
+    label: "negative model seconds",
+    payload: latencyPayloadWithDay({ ...latencyDay, modelSeconds: -1 }),
+  },
+  {
+    label: "negative delegation seconds",
+    payload: latencyPayloadWithDay({ ...latencyDay, delegationSeconds: -1 }),
+  },
+  {
+    label: "seconds written as text",
+    payload: latencyPayloadWithDay({ ...latencyDay, activeSeconds: "7200" }),
+  },
 ];
 
 const crossFieldViolations: readonly {
@@ -149,6 +275,36 @@ const crossFieldViolations: readonly {
     payload: { ...claudeUsageEventFixture.payload, totalCostUsd: 400 },
     rejection: /totalCostUsd/,
   },
+  {
+    label: "the same harness reported twice",
+    topic: agentSessionLatencyEventFixture.topic,
+    event: agentSessionLatencyEventFixture,
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [
+        { harness: "claude", days: [] },
+        { harness: "claude", days: [] },
+      ],
+    },
+    rejection: /more than once/,
+  },
+  {
+    label: "the same day reported twice for one harness",
+    topic: agentSessionLatencyEventFixture.topic,
+    event: agentSessionLatencyEventFixture,
+    payload: {
+      ...agentSessionLatencyEventFixture.payload,
+      harnesses: [{ harness: "claude", days: [latencyDay, latencyDay] }],
+    },
+    rejection: /more than once/,
+  },
+  {
+    label: "a day that is not on the calendar",
+    topic: agentSessionLatencyEventFixture.topic,
+    event: agentSessionLatencyEventFixture,
+    payload: latencyPayloadWithDay({ ...latencyDay, day: "2026-02-30" }),
+    rejection: /day/,
+  },
 ];
 
 describe("dual enforcement of the ingestion contracts", () => {
@@ -177,6 +333,18 @@ describe("dual enforcement of the ingestion contracts", () => {
       );
       expect(() =>
         parseIngestionEvent({ ...testBaselineEventFixture, payload }),
+      ).toThrow();
+    },
+  );
+
+  it.each(latencyStructurallyInvalidPayloads)(
+    "rejects $label in an agent session latency payload on both the schema and the parser",
+    ({ payload }) => {
+      expect(
+        validatePayload(agentSessionLatencyEventFixture.topic, payload),
+      ).toBe(false);
+      expect(() =>
+        parseIngestionEvent({ ...agentSessionLatencyEventFixture, payload }),
       ).toThrow();
     },
   );

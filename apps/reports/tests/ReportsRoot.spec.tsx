@@ -30,6 +30,14 @@ describe("ReportsRoot routing", () => {
     expect(screen.queryByText("dotfiles reports")).toBeNull();
   });
 
+  it("renders the agent session latency page, not the hub, at the latency route", () => {
+    renderReportsRootAt("/engineering/dotfiles/reports/latency/");
+    expect(
+      screen.getByRole("heading", { name: "Agent session latency" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("dotfiles reports")).toBeNull();
+  });
+
   it("renders the ingestion topics hub, not the reports hub, at the topics route", () => {
     renderReportsRootAt("/engineering/dotfiles/reports/topics/");
     expect(screen.getByText("ingestion topics")).toBeTruthy();
