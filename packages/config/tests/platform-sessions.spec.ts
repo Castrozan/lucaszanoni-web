@@ -39,6 +39,7 @@ describe("buildPlatformSessions", () => {
       "Quality",
       "Baseline",
       "Coverage",
+      "Latency",
     ]);
   });
 
@@ -76,6 +77,11 @@ describe("findActiveLocation", () => {
     );
     expect(reportsQuality?.session.id).toBe("reports");
     expect(reportsQuality?.window.id).toBe("reports-quality");
+    const reportsLatency = findActiveLocation(
+      sessions,
+      "/engineering/dotfiles/reports/latency",
+    );
+    expect(reportsLatency?.window.id).toBe("reports-latency");
   });
 
   it("matches a session whose pathname is missing the trailing slash", () => {

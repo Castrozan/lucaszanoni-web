@@ -1,7 +1,40 @@
+import type { AgentSessionLatencyPayload } from "@platform/ingestion-contracts";
 import { useIngestedAgentSessionLatencySnapshot } from "../data/agent-session-latency-snapshot";
 import { formatIngestionStamp } from "./ingested/ingestion-stamp-format";
 import { snapshotLoadStatusLabel } from "./ingested/snapshot-load-status";
 import { HarnessLatencySection } from "./session-latency/HarnessLatencySection";
+import { newestReportedDay } from "./session-latency/tool-blocked-trend-figures";
+
+function SessionLatencyReport({
+  payload,
+}: {
+  readonly payload: AgentSessionLatencyPayload;
+}) {
+  const newestDay = newestReportedDay(payload.harnesses);
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2">
+        <span className="text-muted-foreground">
+          machine <code>{payload.machineLabel}</code>
+        </span>
+        <span className="text-sm text-muted-foreground">
+          recorded {formatIngestionStamp(payload.recordedAt)} UTC
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {payload.windowDays} day window
+        </span>
+      </div>
+      {payload.harnesses.map((harnessLatency) => (
+        <HarnessLatencySection
+          key={harnessLatency.harness}
+          harnessLatency={harnessLatency}
+          newestDay={newestDay}
+          windowDays={payload.windowDays}
+        />
+      ))}
+    </>
+  );
+}
 
 export function SessionLatencyPage() {
   const state = useIngestedAgentSessionLatencySnapshot();
@@ -16,26 +49,7 @@ export function SessionLatencyPage() {
         and the gap the harness itself adds. Shares are of the active time.
       </p>
       {state.status === "ready" ? (
-        <>
-          <div className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2">
-            <span className="text-muted-foreground">
-              machine <code>{state.snapshot.payload.machineLabel}</code>
-            </span>
-            <span className="text-sm text-muted-foreground">
-              recorded {formatIngestionStamp(state.snapshot.payload.recordedAt)}{" "}
-              UTC
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {state.snapshot.payload.windowDays} day window
-            </span>
-          </div>
-          {state.snapshot.payload.harnesses.map((harnessLatency) => (
-            <HarnessLatencySection
-              key={harnessLatency.harness}
-              harnessLatency={harnessLatency}
-            />
-          ))}
-        </>
+        <SessionLatencyReport payload={state.snapshot.payload} />
       ) : (
         <p role="status">{snapshotLoadStatusLabel(state.status)}</p>
       )}

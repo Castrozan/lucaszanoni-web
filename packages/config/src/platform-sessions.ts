@@ -38,6 +38,11 @@ const SESSION_WINDOW_DECLARATIONS: Partial<
       label: "Coverage",
       path: "/engineering/dotfiles/reports/coverage",
     },
+    {
+      id: "reports-latency",
+      label: "Latency",
+      path: "/engineering/dotfiles/reports/latency",
+    },
   ],
 };
 
