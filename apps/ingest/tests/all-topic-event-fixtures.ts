@@ -3,6 +3,7 @@ import {
   DOTFILES_QUALITY_OVERVIEW_TOPIC,
 } from "@platform/ingestion-contracts";
 import {
+  agentSessionLatencyEventFixture,
   claudeUsageEventFixture,
   testBaselineEventFixture,
   testCoverageEventFixture,
@@ -28,4 +29,5 @@ export const allTopicEventFixtures: readonly {
   testCoverageEventFixture,
   testQualityEventFixture,
   qualityOverviewEventFixture,
+  agentSessionLatencyEventFixture,
 ];

@@ -10,6 +10,7 @@ import { ReportsHubPage } from "./components/ReportsHubPage";
 import { QualityPage } from "./components/QualityPage";
 import { BaselinePage } from "./components/BaselinePage";
 import { CoveragePage } from "./components/CoveragePage";
+import { SessionLatencyPage } from "./components/SessionLatencyPage";
 import { TopicsPage } from "./components/TopicsPage";
 import { OverviewPage } from "./components/OverviewPage";
 
@@ -25,6 +26,7 @@ export function ReportsRoot() {
               <Route path="quality" element={<QualityPage />} />
               <Route path="baseline" element={<BaselinePage />} />
               <Route path="coverage" element={<CoveragePage />} />
+              <Route path="latency" element={<SessionLatencyPage />} />
               <Route path="topics" element={<TopicsPage />} />
               <Route path="*" element={<ReportsHubPage />} />
             </Routes>

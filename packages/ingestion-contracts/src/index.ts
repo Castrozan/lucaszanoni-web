@@ -26,6 +26,15 @@ export {
   buildSnapshotEventObjectKey,
   buildTopicSnapshotPrefix,
 } from "./ingestion-snapshot-object-keys";
+export { agentSessionLatencyContract } from "./topics/agent-session-latency/agent-session-latency-contract";
+export { parseAgentSessionLatencyPayload } from "./topics/agent-session-latency/agent-session-latency-parser";
+export {
+  AGENT_SESSION_LATENCY_SCHEMA_VERSION,
+  AGENT_SESSION_LATENCY_TOPIC,
+  type AgentSessionLatencyDay,
+  type AgentSessionLatencyHarness,
+  type AgentSessionLatencyPayload,
+} from "./topics/agent-session-latency/agent-session-latency-types";
 export { claudeUsageContract } from "./topics/claude-usage/claude-usage-contract";
 export { parseClaudeUsagePayload } from "./topics/claude-usage/claude-usage-parser";
 export {
