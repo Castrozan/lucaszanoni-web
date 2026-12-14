@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { findIngestionTopicContract } from "@platform/ingestion-contracts";
 import { allTopicEventFixtures } from "../all-topic-event-fixtures";
 import {
   openLocalWorkerRuntime,
@@ -29,9 +30,12 @@ describe("ingesting every registered topic through the Worker", () => {
       );
       expect(response.status).toBe(202);
       const receipt = (await response.json()) as Record<string, unknown>;
+      const keepsLatestPerMachine =
+        findIngestionTopicContract(topic)?.readMachineLabel !== undefined;
       expect(Object.keys(receipt).sort()).toStrictEqual([
         "eventObjectKey",
         "latestObjectKey",
+        ...(keepsLatestPerMachine ? ["latestPerMachineObjectKey"] : []),
         "schemaVersion",
         "topic",
       ]);
@@ -47,6 +51,13 @@ describe("ingesting every registered topic through the Worker", () => {
       const record = (await latest.json()) as { event: unknown };
       expect(record.event).toStrictEqual(JSON.parse(JSON.stringify(fixture)));
       expect(await event.text()).toBe(JSON.stringify(record));
+      if (keepsLatestPerMachine) {
+        const latestPerMachine = await readThroughReader(
+          runtime,
+          String(receipt["latestPerMachineObjectKey"]),
+        );
+        expect(await latestPerMachine.json()).toStrictEqual([record]);
+      }
     },
   );
 });

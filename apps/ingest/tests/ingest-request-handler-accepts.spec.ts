@@ -6,6 +6,7 @@ import {
   expectedLatestObjectKey,
   receivedAt,
 } from "./ingest-handler-test-harness";
+import { agentSessionLatencyEventFixture } from "../../../packages/ingestion-contracts/tests/ingestion-test-fixtures";
 import { testBaselineEventFixture } from "./ingest-test-fixtures";
 
 describe("accepting a contracted ingest request", () => {
@@ -67,6 +68,34 @@ describe("accepting a contracted ingest request", () => {
       snapshotObjectWriter.writes.map((write) => write.eventObjectKey),
     ).toStrictEqual([
       "snapshots/dotfiles-test-baseline/events/2026-07-24T03:26:24.774Z-dotfiles-github-actions.json",
+    ]);
+  });
+
+  it("hands the writer the machine of a topic that keeps one latest snapshot per machine", async () => {
+    const { handleIngestRequest, snapshotObjectWriter } =
+      createHandlerUnderTest();
+    const response = await handleIngestRequest(
+      buildAuthorizedPost(
+        agentSessionLatencyEventFixture,
+        "/ingest/agent-session-latency",
+      ),
+    );
+    const latencyEventObjectKey =
+      "snapshots/agent-session-latency/events/2026-12-13T21:30:02.410Z-dotfiles-session-latency-exporter.json";
+    expect(response.body).toStrictEqual({
+      topic: "agent-session-latency",
+      schemaVersion: 1,
+      eventObjectKey: latencyEventObjectKey,
+      latestObjectKey: "snapshots/agent-session-latency/latest.json",
+      latestPerMachineObjectKey:
+        "snapshots/agent-session-latency/latest-per-machine.json",
+    });
+    expect(snapshotObjectWriter.writes).toStrictEqual([
+      {
+        eventObjectKey: latencyEventObjectKey,
+        record: { receivedAt, event: agentSessionLatencyEventFixture },
+        machineLabel: "71fc83e765e0",
+      },
     ]);
   });
 });

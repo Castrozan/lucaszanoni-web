@@ -22,6 +22,7 @@ export {
 } from "./ingestion-topic-registry";
 export {
   SNAPSHOT_OBJECT_KEY_ROOT,
+  buildLatestPerMachineSnapshotObjectKey,
   buildLatestSnapshotObjectKey,
   buildSnapshotEventObjectKey,
   buildTopicSnapshotPrefix,

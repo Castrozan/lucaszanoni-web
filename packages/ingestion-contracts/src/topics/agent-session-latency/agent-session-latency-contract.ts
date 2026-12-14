@@ -15,4 +15,5 @@ export const agentSessionLatencyContract: IngestionTopicContract<AgentSessionLat
       "One machine's per day split of coding agent session time into model, tool blocked and harness gap seconds, per harness",
     payloadSchema: agentSessionLatencyPayloadSchema,
     parsePayload: parseAgentSessionLatencyPayload,
+    readMachineLabel: (payload) => payload.machineLabel,
   };

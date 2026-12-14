@@ -19,6 +19,12 @@ export type IngestedSnapshotLoadState<PayloadShape> =
       readonly status: "ready";
       readonly snapshot: IngestedSnapshot<PayloadShape>;
     };
+export type IngestedMachineSnapshotsLoadState<PayloadShape> =
+  | SnapshotUnloadedState
+  | {
+      readonly status: "ready";
+      readonly snapshots: readonly IngestedSnapshot<PayloadShape>[];
+    };
 
 export const SNAPSHOT_LOAD_TRANSITIONS = {
   loading: {
@@ -58,10 +64,9 @@ export const SNAPSHOT_LOAD_TRANSITIONS = {
   },
 } as const;
 
-export function transitionSnapshotLoadState<PayloadShape>(
-  current: IngestedSnapshotLoadState<PayloadShape>,
-  observed: IngestedSnapshotLoadState<PayloadShape>,
-): IngestedSnapshotLoadState<PayloadShape> {
+export function transitionSnapshotLoadState<
+  LoadState extends { readonly status: SnapshotLoadStatus },
+>(current: LoadState, observed: LoadState): LoadState {
   return SNAPSHOT_LOAD_TRANSITIONS[current.status][observed.status]
     ? observed
     : current;

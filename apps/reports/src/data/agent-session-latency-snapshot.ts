@@ -1,24 +1,18 @@
-import {
-  agentSessionLatencyContract,
-  type AgentSessionLatencyPayload,
-} from "@platform/ingestion-contracts";
-import { createIngestedSnapshotSource } from "./ingested-snapshot-source";
-import type { IngestedSnapshot } from "./ingested-snapshot-state";
+import { agentSessionLatencyContract } from "@platform/ingestion-contracts";
+import { createIngestedMachineSnapshotsSource } from "./ingested-machine-snapshots-source";
 import { artifactStoreBaseUrl } from "./report-artifact-sources";
 
-export type IngestedAgentSessionLatencySnapshot =
-  IngestedSnapshot<AgentSessionLatencyPayload>;
+const agentSessionLatencyMachineSnapshotsSource =
+  createIngestedMachineSnapshotsSource(
+    agentSessionLatencyContract,
+    artifactStoreBaseUrl,
+  );
 
-const agentSessionLatencySnapshotSource = createIngestedSnapshotSource(
-  agentSessionLatencyContract,
-  artifactStoreBaseUrl,
-);
+export const agentSessionLatencyMachineSnapshotsUrl =
+  agentSessionLatencyMachineSnapshotsSource.snapshotsUrl;
 
-export const agentSessionLatencySnapshotUrl =
-  agentSessionLatencySnapshotSource.snapshotUrl;
+export const readIngestedAgentSessionLatencyMachineSnapshots =
+  agentSessionLatencyMachineSnapshotsSource.readSnapshots;
 
-export const readIngestedAgentSessionLatencySnapshot =
-  agentSessionLatencySnapshotSource.readSnapshot;
-
-export const useIngestedAgentSessionLatencySnapshot =
-  agentSessionLatencySnapshotSource.useSnapshot;
+export const useIngestedAgentSessionLatencyMachineSnapshots =
+  agentSessionLatencyMachineSnapshotsSource.useSnapshots;

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readLatestPerMachineRecords } from "../../src/storage/d1-latest-per-machine-reader";
 import { readRawSnapshotAggregate } from "../../src/storage/d1-raw-snapshot-aggregate-reader";
 import type { SnapshotDatabase } from "../../src/storage/snapshot-database";
 import { buildSupersededOverviewReportTreeDeletions } from "../../src/storage/superseded-overview-report-trees";
@@ -80,5 +81,25 @@ describe("partial snapshot index read plans", () => {
         plan.some((step) => /\bSCAN\s+snapshot_objects\b/.test(step)),
       ).toBe(false);
     }
+  });
+
+  it("finds every machine pointer of a topic by a prefix search of the latest table", async () => {
+    const queries: string[] = [];
+    await readLatestPerMachineRecords(
+      captureQueries(queries),
+      "agent-session-latency",
+    );
+    expect(queries).toHaveLength(1);
+    const plan = await explain(queries[0] ?? "", ["agent-session-latency/*"]);
+    expect(
+      plan.some(
+        (step) =>
+          step.includes("sqlite_autoindex_snapshot_latest_1") &&
+          step.includes("topic>"),
+      ),
+    ).toBe(true);
+    expect(
+      plan.some((step) => /\bSCAN\s+(?:l|snapshot_latest)\b/.test(step)),
+    ).toBe(false);
   });
 });

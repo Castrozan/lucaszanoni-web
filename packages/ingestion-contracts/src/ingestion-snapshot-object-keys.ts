@@ -46,6 +46,10 @@ export function buildLatestSnapshotObjectKey(topic: string): string {
   return `${buildTopicSnapshotPrefix(topic)}/latest.json`;
 }
 
+export function buildLatestPerMachineSnapshotObjectKey(topic: string): string {
+  return `${buildTopicSnapshotPrefix(topic)}/latest-per-machine.json`;
+}
+
 export function buildSnapshotEventObjectKey(
   topic: string,
   producedAt: string,

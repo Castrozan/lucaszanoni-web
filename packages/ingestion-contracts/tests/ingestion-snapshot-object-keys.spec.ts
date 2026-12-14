@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildLatestPerMachineSnapshotObjectKey,
   buildLatestSnapshotObjectKey,
   buildSnapshotEventObjectKey,
   SNAPSHOT_OBJECT_KEY_ROOT,
@@ -11,6 +12,20 @@ describe("snapshot object keys", () => {
     expect(buildLatestSnapshotObjectKey("dotfiles-test-baseline")).toBe(
       `${SNAPSHOT_OBJECT_KEY_ROOT}/dotfiles-test-baseline/latest.json`,
     );
+  });
+
+  it("points per machine consumers at one collection object per topic", () => {
+    expect(
+      buildLatestPerMachineSnapshotObjectKey("agent-session-latency"),
+    ).toBe(
+      `${SNAPSHOT_OBJECT_KEY_ROOT}/agent-session-latency/latest-per-machine.json`,
+    );
+  });
+
+  it("refuses a per machine topic that would escape its own prefix", () => {
+    expect(() =>
+      buildLatestPerMachineSnapshotObjectKey("../other-topic"),
+    ).toThrow(IngestionContractViolationError);
   });
 
   it("keeps each received event under a sortable per topic history key", () => {
