@@ -9,9 +9,15 @@ import { CockpitStatusBar } from "./workspace/CockpitStatusBar";
 
 const cockpitQueryClient = new QueryClient();
 
-export function CockpitRoot() {
+export interface CockpitRootProps {
+  readonly queryClient?: QueryClient;
+}
+
+export function CockpitRoot({
+  queryClient = cockpitQueryClient,
+}: CockpitRootProps = {}) {
   return (
-    <QueryClientProvider client={cockpitQueryClient}>
+    <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <KeybindProvider>
           <CockpitWorkspaceProvider>
