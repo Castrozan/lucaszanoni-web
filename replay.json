@@ -1,0 +1,9 @@
+{
+  "surfaces": [
+    {
+      "name": "lucaszanoni-web",
+      "kind": "unrequested-changes",
+      "paths": [".", ":!*.lock", ":!package-lock.json", ":!pnpm-lock.yaml"]
+    }
+  ]
+}
