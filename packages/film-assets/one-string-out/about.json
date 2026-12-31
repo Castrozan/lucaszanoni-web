@@ -1,0 +1,18 @@
+{
+  "order": 102,
+  "title": "One string out",
+  "kind": "Film",
+  "line": "A piano tuner, a cleaner, and one note that is wrong.",
+  "hint": "Press play.",
+  "made": "We wrote and directed it. Kling, a video model, drew the pictures in one go.",
+  "credits": [
+    {
+      "what": "Story, direction and sound edit",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Pictures",
+      "who": "Kling 4.5 Preview"
+    }
+  ]
+}

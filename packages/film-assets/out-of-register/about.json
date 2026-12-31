@@ -1,0 +1,18 @@
+{
+  "order": 105,
+  "title": "Out of register",
+  "kind": "Film",
+  "line": "The same story, printed in two inks that do not quite line up.",
+  "hint": "Press play.",
+  "made": "Drawn by code to look like a cheap two-colour press.",
+  "credits": [
+    {
+      "what": "Story and pictures",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Voice",
+      "who": "ElevenLabs"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "order": 108,
+  "title": "Wellput",
+  "kind": "Film",
+  "line": "A ball works the line where long sentences get stopped.",
+  "hint": "Press play.",
+  "made": "Built and animated by code in Blender.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

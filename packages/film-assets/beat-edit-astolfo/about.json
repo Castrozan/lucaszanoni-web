@@ -1,0 +1,25 @@
+{
+  "order": 113,
+  "title": "Beat edit, with Astolfo",
+  "kind": "Film",
+  "line": "The same cut with another lead.",
+  "hint": "Press play.",
+  "made": "Fan work, unofficial and not for sale. Silent, because the song belongs to someone else.",
+  "credits": [
+    {
+      "what": "Acting and edit",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Model “Astolfo School uniform”, changed by us",
+      "who": "Dystopia",
+      "link": "https://sketchfab.com/3d-models/astolfo-school-uniform-0eb42d074fd34932be56fe92ab693cfd",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "what": "Character",
+      "who": "TYPE-MOON",
+      "link": "https://typemoon.com/copyright"
+    }
+  ]
+}

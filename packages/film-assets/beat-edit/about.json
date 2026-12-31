@@ -1,0 +1,20 @@
+{
+  "order": 112,
+  "title": "Beat edit",
+  "kind": "Film",
+  "line": "Four seconds of the mage, cut to a beat.",
+  "hint": "Press play.",
+  "made": "A study of a dance clip, drawn by three.js. The song belongs to someone else, so this copy is silent.",
+  "credits": [
+    {
+      "what": "Girl, acting and edit",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Skeleton, head and hands",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-pilot",
+      "licence": "MIT"
+    }
+  ]
+}

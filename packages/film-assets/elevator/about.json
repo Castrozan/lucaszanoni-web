@@ -1,0 +1,18 @@
+{
+  "order": 103,
+  "title": "Elevator",
+  "kind": "Film",
+  "line": "Two strangers, a lift, and nine quiet seconds.",
+  "hint": "Press play.",
+  "made": "A study: we rebuilt a scene from a clip we admired. An image model painted the drawings and our code moved them.",
+  "credits": [
+    {
+      "what": "Movement, sound and edit",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Drawings",
+      "who": "Anima Turbo by CircleStone Labs"
+    }
+  ]
+}

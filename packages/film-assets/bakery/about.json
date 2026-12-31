@@ -1,0 +1,18 @@
+{
+  "order": 116,
+  "title": "Bakery",
+  "kind": "Film",
+  "line": "Two bakers and a loaf.",
+  "hint": "Press play.",
+  "made": "A test of a video model. We wrote the words and Seedance drew it.",
+  "credits": [
+    {
+      "what": "Words",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Pictures and sound",
+      "who": "Seedance 2.5"
+    }
+  ]
+}

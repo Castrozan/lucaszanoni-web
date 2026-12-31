@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fifth-try-market-by-hand",
+    "name": "Fruit market",
+    "width": 750,
+    "height": 500
+  },
+  {
+    "id": "fourth-try-bakery-by-hand",
+    "name": "Bakery",
+    "width": 500,
+    "height": 500
+  },
+  {
+    "id": "fourth-try-cafe-final",
+    "name": "Café at night",
+    "width": 750,
+    "height": 500
+  },
+  {
+    "id": "fourth-try-jaguar-11",
+    "name": "Jaguar drinking",
+    "width": 750,
+    "height": 500
+  },
+  {
+    "id": "fourth-try-anime-11",
+    "name": "Station in the rain",
+    "width": 876,
+    "height": 500
+  },
+  {
+    "id": "second-try-mac-food",
+    "name": "Feijoada",
+    "width": 500,
+    "height": 500
+  },
+  {
+    "id": "second-try-mac-city",
+    "name": "São Paulo of the future",
+    "width": 876,
+    "height": 500
+  },
+  {
+    "id": "01-portrait",
+    "name": "Old fisherman",
+    "width": 334,
+    "height": 500
+  },
+  {
+    "id": "03-hands",
+    "name": "Potter's hands",
+    "width": 750,
+    "height": 500
+  },
+  {
+    "id": "05-poster",
+    "name": "Rio travel poster",
+    "width": 334,
+    "height": 500
+  },
+  {
+    "id": "09-watercolour",
+    "name": "Watercolour toucan",
+    "width": 500,
+    "height": 500
+  },
+  {
+    "id": "10-product",
+    "name": "Perfume",
+    "width": 500,
+    "height": 500
+  }
+]

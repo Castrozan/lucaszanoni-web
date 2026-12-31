@@ -1,0 +1,14 @@
+{
+  "order": 100,
+  "title": "Dawn lake",
+  "kind": "Film",
+  "line": "Mist, pines and still water as the sun comes up.",
+  "hint": "Press play.",
+  "made": "Every tree and ripple is code, drawn by Bloodshot. The sound is made from the scene's own waves.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

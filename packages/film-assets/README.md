@@ -17,6 +17,8 @@ Look at `astolfo/stage.ts` for a model file, `girl/stage.ts` for a character bui
 
 This repository is public. Add only what we made or may share, and name every author in `about.json`.
 
+The other films, `references/` and `pictures/` come from the private video library, written here by its `sessions/showcase/publish.py`. Change them there. `references/list.json` holds post numbers only: X plays the posts. The small pictures in `references/styles/` are from [Lemo Opuscar](https://github.com/lemomo-ai/lemo-opuscar), MIT.
+
 ## Shared code
 
 - `kit/`: buttons, the drawing loop and the canvas player.

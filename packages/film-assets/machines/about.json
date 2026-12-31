@@ -1,0 +1,14 @@
+{
+  "order": 109,
+  "title": "The machines",
+  "kind": "Film",
+  "line": "The computers all of this is made on.",
+  "hint": "Press play.",
+  "made": "Type and laptops, drawn by three.js for a phone screen.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "order": 111,
+  "title": "The keeper sneezes",
+  "kind": "Film",
+  "line": "The same hare, on a worse night.",
+  "hint": "Press play.",
+  "made": "Built and animated by code in Blender.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

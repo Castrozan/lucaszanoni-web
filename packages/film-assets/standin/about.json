@@ -1,0 +1,18 @@
+{
+  "order": 107,
+  "title": "The second plate",
+  "kind": "Film",
+  "line": "A promo for Standin, a faster double behind the same name.",
+  "hint": "Press play.",
+  "made": "The two-ink press again, in cream and orange.",
+  "credits": [
+    {
+      "what": "Story and pictures",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Voice",
+      "who": "ElevenLabs"
+    }
+  ]
+}

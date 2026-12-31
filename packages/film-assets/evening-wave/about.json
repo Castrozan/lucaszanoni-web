@@ -1,0 +1,30 @@
+{
+  "order": 110,
+  "title": "Evening wave",
+  "kind": "Film",
+  "line": "The mage says hello under the red tree.",
+  "hint": "Press play.",
+  "made": "The mage and the clearing on this site, together in one film.",
+  "credits": [
+    {
+      "what": "Girl, acting and evening scene",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Skeleton, head and hands",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-pilot",
+      "licence": "MIT"
+    },
+    {
+      "what": "Meadow",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-meadow",
+      "licence": "MIT"
+    },
+    {
+      "what": "Voice",
+      "who": "ElevenLabs"
+    }
+  ]
+}

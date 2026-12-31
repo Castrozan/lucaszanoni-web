@@ -1,0 +1,14 @@
+{
+  "order": 104,
+  "title": "From tests to rules",
+  "kind": "Film",
+  "line": "A small robot learns which name to wake up to.",
+  "hint": "Press play.",
+  "made": "Everything on screen and every sound is code: three.js for the picture, Web Audio for the score.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}
