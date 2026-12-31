@@ -1,15 +1,19 @@
 {
-  "order": 107,
+  "order": 108,
   "title": "Dance",
   "kind": "Film",
   "line": "Twenty-six seconds of a real dancer's steps, danced by a film character.",
   "hint": "Press play.",
-  "made": "Movement read from an ordinary clip, drawn live by three.js. The song belongs to someone else, so this copy is silent.",
+  "made": "Movement read from an ordinary clip, drawn live by three.js.",
   "credits": [
     {
       "what": "Dance and choreography",
       "who": "Kaju",
       "link": "https://x.com/kajuLBB/status/2017161555356549453"
+    },
+    {
+      "what": "Song, “Fushimi Gokko”",
+      "who": "PinocchioP"
     },
     {
       "what": "Character Rain, changed by us",

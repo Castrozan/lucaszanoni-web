@@ -4,12 +4,16 @@
   "kind": "Film",
   "line": "The same real steps, danced by Astolfo with his eyes on you.",
   "hint": "Press play.",
-  "made": "Movement read from an ordinary clip, drawn live by three.js. The song belongs to someone else, so this copy is silent.",
+  "made": "Movement read from an ordinary clip, drawn live by three.js.",
   "credits": [
     {
       "what": "Dance and choreography",
       "who": "Kaju",
       "link": "https://x.com/kajuLBB/status/2017161555356549453"
+    },
+    {
+      "what": "Song, “Fushimi Gokko”",
+      "who": "PinocchioP"
     },
     {
       "what": "Model of Astolfo, changed by us",

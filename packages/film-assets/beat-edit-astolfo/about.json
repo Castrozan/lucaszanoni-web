@@ -1,10 +1,10 @@
 {
-  "order": 113,
+  "order": 102,
   "title": "Beat edit, with Astolfo",
   "kind": "Film",
-  "line": "The same cut with another lead.",
+  "line": "Seventeen shots with Astolfo in the lead, cut to the beat.",
   "hint": "Press play.",
-  "made": "Fan work, unofficial and not for sale. Silent, because the song belongs to someone else.",
+  "made": "A dance clip rebuilt shot by shot, drawn by three.js. Fan work, unofficial and not for sale.",
   "credits": [
     {
       "what": "Acting and edit",
@@ -20,6 +20,11 @@
       "what": "Character",
       "who": "TYPE-MOON",
       "link": "https://typemoon.com/copyright"
+    },
+    {
+      "what": "The clip we followed, and its song",
+      "who": "acg_fun",
+      "link": "https://x.com/namikianko/status/2138200638907416759"
     }
   ]
 }
