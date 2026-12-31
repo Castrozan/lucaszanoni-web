@@ -1,0 +1,14 @@
+{
+  "order": 4,
+  "title": "Last train",
+  "kind": "Fight scene",
+  "line": "Two fighters, a staff and a fan, on a platform in the rain.",
+  "hint": "Slow it down, or drag the bar to stop on a drawing.",
+  "made": "Drawn live with the same ink tools as the heron, with new bodies, faces and a station.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

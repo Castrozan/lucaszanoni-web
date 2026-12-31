@@ -201,6 +201,25 @@ export const stackWakeApp: AppRegistryEntry = {
   },
 };
 
+export const studioApp: AppRegistryEntry = {
+  id: "studio",
+  mountPath: "/studio/",
+  navigationLabel: "Studio",
+  description:
+    "Characters, places and scenes made for short films, drawn live in the browser.",
+  showInCrossSectionNavigation: true,
+  status: "active",
+  accessModel: { environment: "public" },
+  origin: { kind: "cloudflare-worker", scriptName: "lucaszanoni-studio" },
+  source: {
+    appPackageName: "@platform/studio",
+    appDirectoryName: "studio",
+    buildProfile: "static-spa",
+    publicBuildEnvironment: {},
+    publicBuildEnvironmentReferences: {},
+  },
+};
+
 export const todaysApps: readonly AppRegistryEntry[] = [
   shellApp,
   usageDashboardApp,
@@ -211,6 +230,7 @@ export const todaysApps: readonly AppRegistryEntry[] = [
   kiraSessionApp,
   rinSessionApp,
   workspaceApp,
+  studioApp,
   dynamicIaCanvasApp,
   dynamicIaInterfacesApp,
   stackLauncherApp,

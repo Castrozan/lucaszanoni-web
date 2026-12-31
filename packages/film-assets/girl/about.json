@@ -1,0 +1,20 @@
+{
+  "order": 1,
+  "title": "The lily mage",
+  "kind": "Character",
+  "line": "She waves, winks and makes a peace sign. Her eyes follow you as you move around her.",
+  "hint": "Drag to walk around her. Pinch or scroll to come closer.",
+  "made": "There is no model file. Code builds her body, hair and dress when the page opens, and a toon shader paints them.",
+  "credits": [
+    {
+      "what": "Face, hair, dress, staff, poses and colours",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Skeleton, head, hands and shape tools",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-pilot",
+      "licence": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "order": 6,
+  "title": "Astolfo, school uniform",
+  "kind": "Fan work",
+  "line": "The model we borrowed to practise acting on, in our own light.",
+  "hint": "Drag to turn. Pinch or scroll to come closer.",
+  "made": "Dystopia made this model. We changed the skirt and shirt so they move better, and light it with a toon shader. Unofficial and not for sale.",
+  "credits": [
+    {
+      "what": "Model “Astolfo School uniform”, changed by us",
+      "who": "Dystopia",
+      "link": "https://sketchfab.com/3d-models/astolfo-school-uniform-0eb42d074fd34932be56fe92ab693cfd",
+      "licence": "CC BY 4.0",
+      "licenceLink": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "what": "Character",
+      "who": "TYPE-MOON",
+      "link": "https://typemoon.com/copyright"
+    }
+  ]
+}

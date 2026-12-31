@@ -1,0 +1,20 @@
+{
+  "order": 2,
+  "title": "The evening clearing",
+  "kind": "Place",
+  "line": "A red tree, waterfalls and grass that parts where you walk.",
+  "hint": "Drag to look around. Press Walk, or use W A S D.",
+  "made": "Shaders paint every leaf and blade of grass while you watch. A phone gets fewer leaves and softer shadows.",
+  "credits": [
+    {
+      "what": "Method, shaders, grass, rocks, clouds and cliffs",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-meadow",
+      "licence": "MIT"
+    },
+    {
+      "what": "The evening version: great tree, low sun, falling leaves, and the port to plain three.js",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

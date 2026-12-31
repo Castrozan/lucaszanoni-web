@@ -1,0 +1,14 @@
+{
+  "extends": "@platform/tsconfig/vite-app.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "allowJs": true,
+    "checkJs": false,
+    "noUncheckedIndexedAccess": false,
+    "verbatimModuleSyntax": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitOverride": false
+  },
+  "include": ["src", "../../packages/film-assets"]
+}

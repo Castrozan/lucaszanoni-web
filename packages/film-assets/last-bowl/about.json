@@ -1,0 +1,14 @@
+{
+  "order": 8,
+  "title": "Last bowl",
+  "kind": "Film",
+  "line": "A ramen stall in the rain, and the waving cat left with the last bowl.",
+  "hint": "Has sound.",
+  "made": "Built by code in Blender, with rain, steam and cloth. Too heavy to draw live, so this one is a film.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

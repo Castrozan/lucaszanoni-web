@@ -230,6 +230,28 @@
     }
   },
   {
+    "id": "studio",
+    "mountPath": "/studio/",
+    "navigationLabel": "Studio",
+    "description": "Characters, places and scenes made for short films, drawn live in the browser.",
+    "showInCrossSectionNavigation": true,
+    "status": "active",
+    "accessModel": {
+      "environment": "public"
+    },
+    "origin": {
+      "kind": "cloudflare-worker",
+      "scriptName": "lucaszanoni-studio"
+    },
+    "source": {
+      "appPackageName": "@platform/studio",
+      "appDirectoryName": "studio",
+      "buildProfile": "static-spa",
+      "publicBuildEnvironment": {},
+      "publicBuildEnvironmentReferences": {}
+    }
+  },
+  {
     "id": "dynamic-ia-canvas",
     "mountPath": "/dynamic-ia-canvas/",
     "navigationLabel": "Dynamic IA Canvas",

@@ -1,0 +1,14 @@
+{
+  "order": 7,
+  "title": "The firefly keeper",
+  "kind": "Film",
+  "line": "A hare opens a lantern and lets the light go.",
+  "hint": "Has sound.",
+  "made": "Built and animated by code in Blender. The fur is too heavy to draw live, so this one is a film.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

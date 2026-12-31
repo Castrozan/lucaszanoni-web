@@ -1,0 +1,14 @@
+{
+  "order": 3,
+  "title": "The Heron and the Bell",
+  "kind": "Fight scene",
+  "line": "A heron swordsman meets a walking temple bell at dusk.",
+  "hint": "Slow it down, or drag the bar to stop on a drawing.",
+  "made": "This is not a video. Your browser draws each of the 24 pictures a second from poses written in code.",
+  "credits": [
+    {
+      "what": "Everything",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

@@ -41,6 +41,7 @@ const workerApplicationIds = [
   "reports",
   "workspace",
   "stack-launcher",
+  "studio",
 ];
 
 const edgeProductionConfiguration = createEdgeProductionConfiguration({
@@ -151,6 +152,7 @@ test("the public shell binds the root route to its Worker", () => {
       ["/workspace/", "APP_WORKSPACE"],
       ["/cockpit/", "APP_COCKPIT"],
       ["/ingest/", "APP_INGEST"],
+      ["/studio/", "APP_STUDIO"],
       ["/stack/", "APP_STACK_LAUNCHER"],
       ["/", "APP_SHELL"],
     ].map(([prefix, binding]) => ({ prefix, binding })),

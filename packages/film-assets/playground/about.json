@@ -1,0 +1,20 @@
+{
+  "order": 5,
+  "title": "Playground",
+  "kind": "Toy",
+  "line": "Change the code and the mage changes with it.",
+  "hint": "Drag a number sideways, pick a colour, or type. A mistake keeps the last scene that worked.",
+  "made": "Five short lessons, from a bouncing ball to the bones inside her. Your changes stay in this browser.",
+  "credits": [
+    {
+      "what": "Lessons, editor and mage",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Skeleton, head, hands and shape tools",
+      "who": "andrewtdiz",
+      "link": "https://github.com/andrewtdiz/anime-pilot",
+      "licence": "MIT"
+    }
+  ]
+}

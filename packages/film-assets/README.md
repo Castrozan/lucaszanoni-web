@@ -1,0 +1,32 @@
+# Film assets
+
+The characters, places and scenes made for Lucas's short films. This folder is their home. [lucaszanoni.com/studio](https://lucaszanoni.com/studio/) shows every asset in it.
+
+## Add an asset
+
+Make one folder here. The site finds it by itself and publishes it on the next push to `main`.
+
+| File         | Needed           | What it holds                                                       |
+| ------------ | ---------------- | ------------------------------------------------------------------- |
+| `about.json` | Yes              | Title, text, place in the gallery and credits                       |
+| `poster.jpg` | Yes              | The gallery picture, 1600x1000                                      |
+| `stage.ts`   | For a live asset | A default function that draws into `room.box`; see `kit/room.ts`    |
+| `film.mp4`   | For a film       | Plays when there is no `stage.ts`, or when a browser cannot draw it |
+
+Look at `astolfo/stage.ts` for a model file, `girl/stage.ts` for a character built by code and `heron/stage.ts` for a drawn scene.
+
+This repository is public. Add only what we made or may share, and name every author in `about.json`.
+
+## Shared code
+
+- `kit/`: buttons, the drawing loop and the canvas player.
+- `pilot/`: skeleton, head and hands from [anime-pilot](https://github.com/andrewtdiz/anime-pilot) by andrewtdiz, MIT. Its licence is in the folder.
+- `clearing/` starts from [anime-meadow](https://github.com/andrewtdiz/anime-meadow) by andrewtdiz, MIT. Its licence is in the folder.
+
+`astolfo/astolfo.glb` is "Astolfo School uniform" by [Dystopia](https://sketchfab.com/3d-models/astolfo-school-uniform-0eb42d074fd34932be56fe92ab693cfd), CC BY 4.0, changed by us. The character belongs to TYPE-MOON.
+
+## See it
+
+```bash
+corepack pnpm --filter @platform/studio dev
+```
