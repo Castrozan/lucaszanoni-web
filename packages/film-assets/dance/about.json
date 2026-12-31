@@ -1,0 +1,31 @@
+{
+  "order": 121,
+  "title": "Dance",
+  "kind": "Film",
+  "line": "Twenty-six seconds of a real dancer's steps, danced by a film character.",
+  "hint": "Press play.",
+  "made": "Movement read from an ordinary clip, drawn live by three.js. The song belongs to someone else, so this copy is silent.",
+  "credits": [
+    {
+      "what": "Dance and choreography",
+      "who": "Kaju",
+      "link": "https://x.com/kajuLBB/status/2017161555356549453"
+    },
+    {
+      "what": "Character Rain, changed by us",
+      "who": "Blender Studio",
+      "link": "https://studio.blender.org/characters/rain/",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "what": "Movement capture",
+      "who": "Meta, SAM 3D Body",
+      "link": "https://github.com/facebookresearch/sam-3d-body",
+      "licence": "SAM License"
+    },
+    {
+      "what": "Staging and edit",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}

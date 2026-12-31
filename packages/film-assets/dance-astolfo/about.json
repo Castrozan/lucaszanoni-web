@@ -1,0 +1,36 @@
+{
+  "order": 122,
+  "title": "Dance, with Astolfo",
+  "kind": "Film",
+  "line": "The same real steps, danced by Astolfo with his eyes on you.",
+  "hint": "Press play.",
+  "made": "Movement read from an ordinary clip, drawn live by three.js. The song belongs to someone else, so this copy is silent.",
+  "credits": [
+    {
+      "what": "Dance and choreography",
+      "who": "Kaju",
+      "link": "https://x.com/kajuLBB/status/2017161555356549453"
+    },
+    {
+      "what": "Model of Astolfo, changed by us",
+      "who": "Archi",
+      "link": "https://hub.vroid.com/en/characters/5676533587710488267/models/8722535952412666135",
+      "licence": "VRoid Hub terms: credit, no commercial use"
+    },
+    {
+      "what": "Character, fan work",
+      "who": "TYPE-MOON",
+      "link": "https://typemoon.com/copyright"
+    },
+    {
+      "what": "Movement capture",
+      "who": "Meta, SAM 3D Body",
+      "link": "https://github.com/facebookresearch/sam-3d-body",
+      "licence": "SAM License"
+    },
+    {
+      "what": "Staging and edit",
+      "who": "Lucas Zanoni, with Claude"
+    }
+  ]
+}
