@@ -1,5 +1,35 @@
 import { respondToSnapshotDataRequest } from "./snapshot-data-response.mjs";
 
+async function respondToMediaRangeRequest(request, asset) {
+  const isMedia = /^(audio|video)\//.test(
+    asset.headers.get("Content-Type") ?? "",
+  );
+  if (!isMedia || asset.status !== 200) {
+    return asset;
+  }
+  const headers = new Headers(asset.headers);
+  headers.set("Accept-Ranges", "bytes");
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
+  const condition = request.headers.get("If-Range");
+  const isStale = condition !== null && condition !== headers.get("ETag");
+  if (request.method !== "GET" || !range || range[0] === "bytes=-" || isStale) {
+    return new Response(asset.body, { status: 200, headers });
+  }
+  const content = await asset.arrayBuffer();
+  const size = content.byteLength;
+  const [, first, last] = range;
+  const start = first ? Number(first) : Math.max(0, size - Number(last));
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  if (start > end) {
+    headers.set("Content-Range", `bytes */${size}`);
+    headers.delete("Content-Length");
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(content.slice(start, end + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, environment) {
     const incomingUrl = new URL(request.url);
@@ -30,6 +60,9 @@ export default {
     const assetUrl = new URL(incomingUrl);
     const assetPath = incomingUrl.pathname.slice(mountPath.length - 1);
     assetUrl.pathname = assetPath === "/" ? "/index.html" : assetPath;
-    return environment.ASSETS.fetch(new Request(assetUrl, request));
+    const asset = await environment.ASSETS.fetch(
+      new Request(assetUrl, request),
+    );
+    return respondToMediaRangeRequest(request, asset);
   },
 };
