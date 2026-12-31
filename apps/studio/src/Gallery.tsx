@@ -5,14 +5,18 @@ import { POST_COUNT, STYLE_COUNT } from "./references";
 
 const LIVE = ASSETS.filter((asset) => asset.live);
 const FILMS = ASSETS.filter((asset) => !asset.live);
+const TOP_FILMS = FILMS.slice(0, 2);
+const OTHER_FILMS = FILMS.slice(2);
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-primary";
 
 function Tile({
   asset,
   wide = false,
+  eager = false,
 }: {
   readonly asset: Asset;
   readonly wide?: boolean;
+  readonly eager?: boolean;
 }) {
   return (
     <a
@@ -22,7 +26,7 @@ function Tile({
       <img
         src={asset.poster}
         alt=""
-        loading={wide ? "eager" : "lazy"}
+        loading={eager ? "eager" : "lazy"}
         className={`block w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03] ${wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[8/5]"}`}
       />
       <div className="relative bg-surface p-4 md:p-5">
@@ -90,9 +94,22 @@ export function Gallery({ missing }: { readonly missing: boolean }) {
       intro={
         missing
           ? "That page is not here. These are."
-          : "I make short films, mostly by writing code. Here are the characters and places in them, the films, and what I learn from."
+          : "I make short films, mostly by writing code. Here are the films, the characters and places in them, and what I learn from."
       }
     >
+      <Shelf title="Films" line="Finished films, studies and first tries.">
+        <div className="mb-4 grid gap-4 sm:grid-cols-2 md:mb-6 md:gap-6">
+          {TOP_FILMS.map((asset) => (
+            <Tile key={asset.id} asset={asset} eager />
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {OTHER_FILMS.map((asset) => (
+            <Tile key={asset.id} asset={asset} />
+          ))}
+        </div>
+      </Shelf>
+
       <Shelf
         title="Live"
         line="Your browser draws these while you watch. Touch them."
@@ -104,13 +121,6 @@ export function Gallery({ missing }: { readonly missing: boolean }) {
               asset={asset}
               wide={index % 3 === 0 && index < 4}
             />
-          ))}
-        </div>
-      </Shelf>
-      <Shelf title="Films" line="Finished films, studies and first tries.">
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
-          {FILMS.map((asset) => (
-            <Tile key={asset.id} asset={asset} />
           ))}
         </div>
       </Shelf>

@@ -48,4 +48,4 @@ export const ASSETS: readonly Asset[] = Object.entries(abouts)
       href: `${import.meta.env.BASE_URL}${id}`,
     };
   })
-  .sort((a, b) => a.order - b.order);
+  .sort((a, b) => Number(a.live) - Number(b.live) || a.order - b.order);
