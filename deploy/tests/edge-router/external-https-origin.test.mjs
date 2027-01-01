@@ -88,6 +88,10 @@ test("a trusted external origin receives the forwarded access identity assertion
     capturedOriginRequest.headers.get(cloudflareAccessJwtAssertionHeaderName),
     "signed-identity-jwt",
   );
+  assert.equal(
+    capturedOriginRequest.headers.get("Cf-Access-Token"),
+    "signed-identity-jwt",
+  );
 });
 
 test("an untrusted external origin never receives the access identity assertion", async () => {
@@ -99,6 +103,7 @@ test("an untrusted external origin never receives the access identity assertion"
     capturedOriginRequest.headers.get(cloudflareAccessJwtAssertionHeaderName),
     null,
   );
+  assert.equal(capturedOriginRequest.headers.get("Cf-Access-Token"), null);
 });
 
 test("an external prefix is matched before the shell service fallback", async () => {
