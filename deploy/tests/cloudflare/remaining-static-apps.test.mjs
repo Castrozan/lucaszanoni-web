@@ -147,6 +147,7 @@ test("registry external origins route through the edge", () => {
     [
       "/db/ example.com preserve",
       "/stack/wake/ chise-session-origin.lucaszanoni.com preserve",
+      "/studio/dashboard/ kira-session-origin.lucaszanoni.com preserve",
     ],
   );
   assert.deepEqual(edgeRoutes.subdomains, []);

@@ -167,12 +167,31 @@ export const studioApp: AppRegistryEntry = {
   },
 };
 
+export const studioDashboardApp: AppRegistryEntry = {
+  id: "studio-dashboard",
+  mountPath: "/studio/dashboard/",
+  navigationLabel: "Studio dashboard",
+  description:
+    "Owner-only studio workspace, attached at the edge and gated by Cloudflare Access.",
+  showInCrossSectionNavigation: false,
+  status: "active",
+  accessModel: { environment: "private", audience: { kind: "owner" } },
+  origin: {
+    kind: "external-https",
+    originHost: "kira-session-origin.lucaszanoni.com",
+    pathRewrite: "preserve",
+    forwardedBasePath: "",
+    trusted: true,
+  },
+};
+
 export const todaysApps: readonly AppRegistryEntry[] = [
   shellApp,
   usageDashboardApp,
   reportsApp,
   dbApp,
   studioApp,
+  studioDashboardApp,
   dynamicIaCanvasApp,
   dynamicIaInterfacesApp,
   stackLauncherApp,

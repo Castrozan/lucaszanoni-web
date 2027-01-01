@@ -117,6 +117,27 @@
     }
   },
   {
+    "id": "studio-dashboard",
+    "mountPath": "/studio/dashboard/",
+    "navigationLabel": "Studio dashboard",
+    "description": "Owner-only studio workspace, attached at the edge and gated by Cloudflare Access.",
+    "showInCrossSectionNavigation": false,
+    "status": "active",
+    "accessModel": {
+      "environment": "private",
+      "audience": {
+        "kind": "owner"
+      }
+    },
+    "origin": {
+      "kind": "external-https",
+      "originHost": "kira-session-origin.lucaszanoni.com",
+      "pathRewrite": "preserve",
+      "forwardedBasePath": "",
+      "trusted": true
+    }
+  },
+  {
     "id": "dynamic-ia-canvas",
     "mountPath": "/dynamic-ia-canvas/",
     "navigationLabel": "Dynamic IA Canvas",
