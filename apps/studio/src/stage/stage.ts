@@ -30,7 +30,6 @@ async function playFilm(): Promise<boolean> {
     src: await film(),
     controls: true,
     playsInline: true,
-    loop: true,
   });
   box.replaceChildren(video);
   bar.replaceChildren();

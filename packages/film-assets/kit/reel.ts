@@ -3,6 +3,7 @@ import type { Room } from "./room";
 type Film = { frames: number; rate: number };
 
 const RATES = [0.25, 0.5, 1, 1.5, 2];
+const LOOP_KEY = "film-loop";
 
 const ICONS = {
   play: '<path d="M7 4.5v15l12.5-7.5z"/>',
@@ -60,16 +61,15 @@ export function playReel(
   room.box.append(frame);
   const context = canvas.getContext("2d")!;
   const sound = new Audio(soundFile);
-  sound.loop = false;
   sound.preservesPitch = false;
   const length = film.frames / film.rate;
   let at = 0,
     rate = 1,
     playing = false,
-    looping = false,
     begun = false,
     drawn = -1,
-    audible = true;
+    audible = true,
+    loop = localStorage.getItem(LOOP_KEY) === "on";
   const speed = () => (playing ? rate : 0);
   const follow = () => {
     if (!audible || !speed() || document.hidden || at >= sound.duration)
@@ -88,18 +88,28 @@ export function playReel(
     voice.setAttribute("aria-pressed", String(on));
     draw(voice, on ? "sound" : "muted");
   };
-  const loop = (on: boolean) => {
-    looping = on;
+  const repeat = (on: boolean) => {
+    loop = on;
     again.setAttribute("aria-pressed", String(on));
   };
-  const toggle = () => {
-    playing = !playing;
+  const run = (on: boolean) => {
+    playing = on;
     begun = true;
-    if (playing && at >= length) at = 0;
     start.hidden = true;
     play.setAttribute("aria-label", playing ? "Pause" : "Play");
     draw(play, playing ? "pause" : "play");
     follow();
+  };
+  const toggle = () => {
+    if (!playing && at >= length) at = 0;
+    run(!playing);
+  };
+  const advance = (dt: number) => {
+    if (!playing) return;
+    at = sound.paused ? at + dt * rate : sound.currentTime;
+    if (at < length) return;
+    at = loop ? 0 : length;
+    run(loop);
   };
   const clockText = () => `${at.toFixed(1)} / ${length.toFixed(1)} s`;
   slider.oninput = () => {
@@ -120,7 +130,10 @@ export function playReel(
     );
     follow();
   };
-  again.onclick = () => loop(!looping);
+  again.onclick = () => {
+    repeat(!loop);
+    localStorage.setItem(LOOP_KEY, loop ? "on" : "off");
+  };
   voice.onclick = () => {
     hear(!audible);
     follow();
@@ -141,15 +154,10 @@ export function playReel(
   });
   document.addEventListener("visibilitychange", follow);
   hear(true);
-  loop(false);
+  repeat(loop);
   follow();
   room.animate((_, dt) => {
-    at = sound.paused ? at + dt * speed() : sound.currentTime;
-    if (at >= length) {
-      at = looping ? 0 : length;
-      if (looping) follow();
-      else if (playing) toggle();
-    }
+    advance(dt);
     clock.textContent = clockText();
     const moment = begun ? at : length / 6;
     const next = Math.min(film.frames - 1, Math.floor(moment * film.rate));
