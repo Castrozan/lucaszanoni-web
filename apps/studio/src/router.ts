@@ -66,7 +66,7 @@ function follow(event: MouseEvent): void {
   if (!link || link.target) return;
   keepPlace();
   if (link.origin !== location.origin) return;
-  if (!link.pathname.startsWith(import.meta.env.BASE_URL)) return;
+  if (!link.pathname.startsWith(__SCOPE__)) return;
   if (/\.\w+$/.test(link.pathname)) return;
   event.preventDefault();
   const back = cameFrom();

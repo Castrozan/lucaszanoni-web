@@ -136,10 +136,12 @@ export function listDrafts(base: string) {
       id,
       title: about.title,
       updated: about.updated,
-      clip: about.clip ? `${base}__review/media/${id}/clip.mp4` : null,
+      clip: about.clip
+        ? `${base}dashboard/__review/media/${id}/clip.mp4`
+        : null,
       versions: about.versions.map((version) => ({
         n: version.n,
-        url: `${base}__review/media/${id}/${version.file}`,
+        url: `${base}dashboard/__review/media/${id}/${version.file}`,
         source: version.source,
         note: version.note,
         made: version.made,
@@ -194,7 +196,7 @@ async function answer(
   url: URL,
 ) {
   refuseForeign(request, host);
-  const route = url.pathname.slice(`${base}__review/`.length);
+  const route = url.pathname.slice(`${base}dashboard/__review/`.length);
   const media = /^media\/([^/]+)\/([^/]+)$/.exec(route);
   if (request.method === "GET" && route === "drafts")
     return sendJson(response, 200, listDrafts(base));
@@ -223,7 +225,7 @@ export function reviewPlugin(): Plugin {
       base = config.base;
     },
     configureServer(server) {
-      const prefix = `${base}__review/`;
+      const prefix = `${base}dashboard/__review/`;
       server.middlewares.use(async (request, response, next) => {
         const host = `localhost:${server.config.server.port}`;
         const url = new URL(request.originalUrl ?? "/", `http://${host}`);

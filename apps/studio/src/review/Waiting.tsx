@@ -13,7 +13,7 @@ export default function Waiting({ here }: { readonly here: string }) {
         Dashboard
       </a>
       <a
-        href={`${import.meta.env.BASE_URL}review`}
+        href={`${import.meta.env.BASE_URL}dashboard/review`}
         aria-current={here === "review" ? "page" : undefined}
       >
         Review

@@ -7,9 +7,7 @@ import { PICTURES, Pictures } from "./Pictures";
 import { Tile } from "./Tile";
 import "./library.css";
 
-const FoundClips = import.meta.env.DEV
-  ? lazy(() => import("../clips/FoundClips"))
-  : null;
+const FoundClips = __OWNER__ ? lazy(() => import("../clips/FoundClips")) : null;
 const BEST = 5;
 
 const say = (asset: Asset) =>

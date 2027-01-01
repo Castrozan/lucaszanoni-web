@@ -184,7 +184,7 @@ export function dashboardPlugin(): Plugin {
       base = config.base;
     },
     configureServer(server) {
-      const prefix = `${base}__dashboard/`;
+      const prefix = `${base}dashboard/__dashboard/`;
       startWriting(() => readBoard(base, () => undefined).sessions);
       server.middlewares.use(async (request, response, next) => {
         const host = `localhost:${server.config.server.port}`;

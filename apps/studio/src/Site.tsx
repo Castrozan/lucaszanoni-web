@@ -7,13 +7,11 @@ import { PicturePage } from "./library/PicturePage";
 import { PICTURES } from "./library/Pictures";
 import { useAddress } from "./router";
 
-const Local = import.meta.env.DEV ? lazy(() => import("./review/Local")) : null;
-const Waiting = import.meta.env.DEV
-  ? lazy(() => import("./review/Waiting"))
-  : null;
+const Local = __OWNER__ ? lazy(() => import("./review/Local")) : null;
+const Waiting = __OWNER__ ? lazy(() => import("./review/Waiting")) : null;
 
-const LOCAL_TITLES: Record<string, string> = import.meta.env.DEV
-  ? { dashboard: "Dashboard", review: "Review", clip: "Clip" }
+const LOCAL_TITLES: Record<string, string> = __OWNER__
+  ? { review: "Review", clip: "Clip" }
   : {};
 const BASE = import.meta.env.BASE_URL;
 const PLACES: Record<string, string> = {
@@ -67,7 +65,7 @@ function Bar({ here }: { readonly here: string }) {
           ...(Local
             ? [
                 place("dashboard", "dashboard", "Dashboard"),
-                place("review", "review", "Review"),
+                place("review", "dashboard/review", "Review"),
               ]
             : []),
         ],
@@ -127,18 +125,17 @@ export function Site() {
   const id = location.pathname.slice(BASE.length).replace(/\/$/, "");
   useScrollTo(id);
 
-  const [local = "", ...rest] = id.split("/");
-  if (Local && LOCAL_TITLES[local])
+  const [first, ...inside] = id.split("/");
+  if (Local && first === "dashboard") {
+    const local = LOCAL_TITLES[inside[0] ?? ""] ? inside[0]! : first;
     return (
-      <Body
-        title={local === "dashboard" ? null : LOCAL_TITLES[local]!}
-        here={local}
-      >
+      <Body title={LOCAL_TITLES[local] ?? null} here={local}>
         <Suspense>
-          <Local page={local} rest={rest} />
+          <Local page={local} rest={inside} />
         </Suspense>
       </Body>
     );
+  }
   if (id === "standing" || id === "references")
     return (
       <Body title="How it’s going" here="learning">

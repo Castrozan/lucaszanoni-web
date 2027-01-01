@@ -1,5 +1,5 @@
 const PLACE = `${import.meta.env.BASE_URL}unsent/`;
-const ROUTE = `${import.meta.env.BASE_URL}__dashboard/write`;
+const ROUTE = `${import.meta.env.BASE_URL}dashboard/__dashboard/write`;
 const PAUSE = 700;
 const AGAIN = 5000;
 

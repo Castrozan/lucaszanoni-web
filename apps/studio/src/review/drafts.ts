@@ -27,7 +27,7 @@ export interface Draft {
   readonly versions: readonly Version[];
 }
 
-const ROOT = `${import.meta.env.BASE_URL}__review/`;
+const ROOT = `${import.meta.env.BASE_URL}dashboard/__review/`;
 const LOOK_AGAIN = 15000;
 
 export async function checked(response: Response): Promise<Response> {

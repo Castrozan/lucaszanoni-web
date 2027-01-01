@@ -13,7 +13,7 @@ export interface Clip {
   readonly source?: string;
 }
 
-const ROOT = `${import.meta.env.BASE_URL}__review/`;
+const ROOT = `${import.meta.env.BASE_URL}dashboard/__review/`;
 let known: readonly Clip[] | null = null;
 
 const plain = (html = "") =>
@@ -47,4 +47,4 @@ export const mediaOf = (kind: "film" | "poster", key: string) =>
   `${ROOT}${kind}?key=${encodeURIComponent(key)}`;
 
 export const pageOf = (key: string) =>
-  `${import.meta.env.BASE_URL}clip?key=${encodeURIComponent(key)}`;
+  `${import.meta.env.BASE_URL}dashboard/clip?key=${encodeURIComponent(key)}`;

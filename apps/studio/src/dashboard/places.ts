@@ -4,7 +4,7 @@ import { slug } from "./slug";
 const BASE = import.meta.env.BASE_URL;
 
 export const BOARD = `${BASE}dashboard`;
-export const REVIEW = `${BASE}review`;
+export const REVIEW = `${BOARD}/review`;
 
 export { slug };
 

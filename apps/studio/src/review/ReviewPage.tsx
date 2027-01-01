@@ -22,7 +22,7 @@ const DAY = new Intl.DateTimeFormat("en-GB", {
 });
 
 const addressOf = (draft: Draft, version?: Version) =>
-  `${import.meta.env.BASE_URL}review?draft=${draft.id}${version ? `&v=${version.n}` : ""}`;
+  `${import.meta.env.BASE_URL}dashboard/review?draft=${draft.id}${version ? `&v=${version.n}` : ""}`;
 
 const SAID = { good: "good", bad: "bad", mixed: "so-so" } as const;
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Board } from "./board";
 
-export const ROOT = `${import.meta.env.BASE_URL}__dashboard/`;
+export const ROOT = `${import.meta.env.BASE_URL}dashboard/__dashboard/`;
 
 export const filmAt = (file: string) =>
   `${ROOT}film?file=${encodeURIComponent(file)}`;
