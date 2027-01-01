@@ -8,45 +8,12 @@ const CLOSING = 420;
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Teaser({
-  asset,
-  onPlay,
-}: {
-  readonly asset: Asset;
-  readonly onPlay: () => void;
-}) {
-  return (
-    <button type="button" className="teaser" onClick={onPlay}>
-      <video
-        src={asset.film}
-        poster={asset.cover}
-        autoPlay={!calm()}
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      <span className="teaser-play">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 3.5v17l15-8.5z" />
-        </svg>
-        Play with sound
-      </span>
-    </button>
-  );
-}
-
 function OnScreen({
   asset,
-  teasing,
   autoPlay,
-  onPlay,
 }: {
   readonly asset: Asset;
-  readonly teasing: boolean;
   readonly autoPlay: boolean;
-  readonly onPlay: () => void;
 }) {
   if (asset.live)
     return (
@@ -56,7 +23,6 @@ function OnScreen({
         allow="fullscreen; autoplay"
       />
     );
-  if (teasing) return <Teaser asset={asset} onPlay={onPlay} />;
   return (
     <FilmPlayer
       src={asset.film!}
@@ -98,7 +64,6 @@ export function Theatre({
     return () => clearTimeout(change);
   }, [asset, shown, home]);
 
-  const teasing = home && played !== shown.id;
   return (
     <section
       ref={theatre}
@@ -113,17 +78,11 @@ export function Theatre({
           "--curtain": `url("${shown.curtain}")`,
         } as CSSProperties
       }
-      onPlayCapture={() => setRunning(!teasing)}
+      onPlayCapture={() => setRunning(true)}
       onPauseCapture={() => setRunning(false)}
     >
       <div className="screen">
-        <OnScreen
-          key={shown.id}
-          asset={shown}
-          teasing={teasing}
-          autoPlay={played === shown.id}
-          onPlay={() => setPlayed(shown.id)}
-        />
+        <OnScreen key={shown.id} asset={shown} autoPlay={played === shown.id} />
       </div>
       <div className="curtain" data-side="left" aria-hidden="true" />
       <div className="curtain" data-side="right" aria-hidden="true" />
