@@ -12,6 +12,7 @@ import {
 } from "@vidstack/react/player/layouts/default";
 import "@vidstack/react/player/styles/default/theme.css";
 import "@vidstack/react/player/styles/default/layouts/video.css";
+import "./film/film.css";
 import { Choice, MENU } from "./film/Choice";
 import {
   clipTime,
@@ -213,6 +214,7 @@ export function FilmPlayer({
       </PlayButton>
       <DefaultVideoLayout
         icons={defaultLayoutIcons}
+        colorScheme="dark"
         noAudioGain
         slots={{
           googleCastButton: null,
