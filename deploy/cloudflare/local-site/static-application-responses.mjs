@@ -69,12 +69,15 @@ async function verifyCanonicalRedirects(origin, staticApplications, checks) {
   }
 }
 
-async function verifyEncodedPrivateNamespace(origin, cockpitHtml, checks) {
-  for (const path of ["/%63ockpit/index.html", "/assets/%2e%2e/cockpit/"]) {
+async function verifyEncodedPrivateNamespace(origin, privateHtml, checks) {
+  for (const path of [
+    "/engineering/dotfiles/%72eports/index.html",
+    "/assets/%2e%2e/engineering/dotfiles/reports/",
+  ]) {
     const encoded = await fetch(`${origin}${path}`, {
       headers: DOCUMENT_HEADERS,
     });
-    assert.equal(await encoded.text(), cockpitHtml);
+    assert.equal(await encoded.text(), privateHtml);
     checks.push(`normalization:private-namespace:${path}`);
   }
 }
@@ -132,7 +135,7 @@ export async function verifyStaticApplicationResponses(
   await verifyCanonicalRedirects(origin, staticApplications, checks);
   await verifyEncodedPrivateNamespace(
     origin,
-    htmlByApplication.get("cockpit"),
+    htmlByApplication.get("reports"),
     checks,
   );
   await verifyPrivateScriptIsolation(

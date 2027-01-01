@@ -19,7 +19,7 @@ import { verifyDynamicApplicationResponses } from "./local-site/dynamic-applicat
 
 const LOCAL_FIXTURE_DATABASE_ID = "00000000-0000-0000-0000-000000000001";
 const SNAPSHOT_READER_BINDING = "SNAPSHOT_READER";
-const EXPECTED_SNAPSHOT_READER_IDS = ["cockpit", "reports", "usage-dashboard"];
+const EXPECTED_SNAPSHOT_READER_IDS = ["reports", "usage-dashboard"];
 
 function findSnapshotWriter(plan) {
   return plan.applications.find(
@@ -55,7 +55,7 @@ export async function verifyLocalSite(sourceRegistry = appRegistry) {
   const registry = sourceRegistry
     .filter(
       (application) =>
-        ["shell", "cockpit"].includes(application.id) ||
+        application.id === "shell" ||
         application.origin.kind === "cloudflare-worker",
     )
     .map((application) => ({
@@ -68,8 +68,6 @@ export async function verifyLocalSite(sourceRegistry = appRegistry) {
   const plan = createSiteDeploymentPlan(
     createEdgeProductionConfiguration({
       dotcomCanonical: false,
-      kiraSessionTunnel: false,
-      rinSessionTunnel: false,
     }),
     registry,
     repositoryDirectory,

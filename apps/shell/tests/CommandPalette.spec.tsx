@@ -49,7 +49,7 @@ describe("CommandPalette", () => {
       "About page",
       "Catalog",
       "Dynamic IA Canvas",
-      "Cockpit",
+      "Claude usage",
     ]) {
       expect(screen.getByText(label)).toBeTruthy();
     }

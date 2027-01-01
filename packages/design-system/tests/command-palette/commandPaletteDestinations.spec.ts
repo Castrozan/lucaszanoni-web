@@ -8,7 +8,7 @@ describe("buildCommandPaletteDestinations", () => {
     );
     expect(hrefs).toContain("/");
     expect(hrefs).toContain("/dynamic-ia-canvas/");
-    expect(hrefs).toContain("/cockpit/");
+    expect(hrefs).toContain("/engineering/dotfiles/claude/usage/");
     expect(hrefs).toContain("https://github.com/Castrozan/lucaszanoni-web");
   });
 

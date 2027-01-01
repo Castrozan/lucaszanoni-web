@@ -8,8 +8,6 @@ export interface KeybindNavigationAction {
 }
 
 const NAVIGATION_LEADER_KEY_BY_ROUTE_ID: Record<string, string> = {
-  cockpit: "c",
-  workspace: "w",
   "usage-dashboard": "u",
   reports: "r",
   "dynamic-ia-canvas": "i",

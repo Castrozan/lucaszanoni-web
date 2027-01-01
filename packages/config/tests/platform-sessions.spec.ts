@@ -12,23 +12,17 @@ describe("buildPlatformSessions", () => {
   it("derives top-level sessions from the registry and excludes db", () => {
     const ids = sessions.map((session) => session.id);
     expect(ids).toContain("shell");
-    expect(ids).toContain("cockpit");
-    expect(ids).toContain("workspace");
+    expect(ids).toContain("stack-launcher");
+    expect(ids).toContain("studio");
     expect(ids).not.toContain("db");
-    expect(ids).not.toContain("terminal-session");
+    expect(ids).not.toContain("stack-wake");
   });
 
-  it("lists declared windows plus mountPath children for a session", () => {
-    const cockpit = sessions.find((session) => session.id === "cockpit");
-    expect(cockpit?.windows.map((window) => window.id)).toEqual([
-      "cockpit-dashboard",
-      "cockpit-terminal",
-      "cockpit-session",
-      "cockpit-docs",
-      "cockpit-user",
-      "terminal-session",
-      "kira-session",
-      "rin-session",
+  it("lists mountPath children for a session", () => {
+    const stack = sessions.find((session) => session.id === "stack-launcher");
+    expect(stack?.windows.map((window) => window.id)).toEqual([
+      "stack-launcher",
+      "stack-wake",
     ]);
   });
 
@@ -44,9 +38,9 @@ describe("buildPlatformSessions", () => {
   });
 
   it("gives a session with no declarations or children a single self window", () => {
-    const workspace = sessions.find((session) => session.id === "workspace");
-    expect(workspace?.windows).toHaveLength(1);
-    expect(workspace?.windows[0]?.path).toBe("/workspace/");
+    const studio = sessions.find((session) => session.id === "studio");
+    expect(studio?.windows).toHaveLength(1);
+    expect(studio?.windows[0]?.path).toBe("/studio/");
   });
 });
 
@@ -54,23 +48,21 @@ describe("findActiveLocation", () => {
   const sessions = buildPlatformSessions();
 
   it("matches the deepest session by mountPath prefix", () => {
-    const location = findActiveLocation(sessions, "/cockpit/something");
-    expect(location?.session.id).toBe("cockpit");
-    expect(location?.window.id).toBe("cockpit-dashboard");
+    const location = findActiveLocation(
+      sessions,
+      "/engineering/dotfiles/reports/something",
+    );
+    expect(location?.session.id).toBe("reports");
+    expect(location?.window.id).toBe("reports");
   });
 
   it("matches the child window when the pathname is under it", () => {
-    const location = findActiveLocation(
-      sessions,
-      "/cockpit/terminal-session/x",
-    );
-    expect(location?.session.id).toBe("cockpit");
-    expect(location?.window.id).toBe("terminal-session");
+    const location = findActiveLocation(sessions, "/stack/wake/x");
+    expect(location?.session.id).toBe("stack-launcher");
+    expect(location?.window.id).toBe("stack-wake");
   });
 
   it("matches a declared window subpage", () => {
-    const cockpitTerminal = findActiveLocation(sessions, "/cockpit/terminal");
-    expect(cockpitTerminal?.window.id).toBe("cockpit-terminal");
     const reportsQuality = findActiveLocation(
       sessions,
       "/engineering/dotfiles/reports/quality",
@@ -88,17 +80,15 @@ describe("findActiveLocation", () => {
     expect(
       findActiveLocation(sessions, "/dynamic-ia-interfaces")?.session.id,
     ).toBe("dynamic-ia-interfaces");
-    expect(findActiveLocation(sessions, "/cockpit")?.session.id).toBe(
-      "cockpit",
+    expect(findActiveLocation(sessions, "/stack")?.session.id).toBe(
+      "stack-launcher",
     );
   });
 
   it("treats home as the catch-all session for paths under no other app", () => {
     expect(findActiveLocation(sessions, "/")?.session.id).toBe("shell");
     expect(findActiveLocation(sessions, "/random")?.session.id).toBe("shell");
-    expect(findActiveLocation(sessions, "/workspace/")?.session.id).toBe(
-      "workspace",
-    );
+    expect(findActiveLocation(sessions, "/studio/")?.session.id).toBe("studio");
   });
 
   it("returns null when the pathname matches no session", () => {

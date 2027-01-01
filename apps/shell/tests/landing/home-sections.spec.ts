@@ -7,7 +7,6 @@ describe("buildCatalogCards", () => {
     expect(ids).not.toContain("shell");
     expect(ids).toContain("dynamic-ia-canvas");
     expect(ids).toContain("dynamic-ia-interfaces");
-    expect(ids).toContain("cockpit");
   });
 
   it("carries the mount path of each route as the card link", () => {
@@ -28,14 +27,14 @@ describe("buildCatalogCards", () => {
   });
 
   it("uses the source build profile for Worker-hosted catalog cards", () => {
-    const cockpit = buildCatalogCards().find((card) => card.id === "cockpit");
-    expect(cockpit?.originKind).toBe("cloudflare-worker");
-    expect(cockpit?.buildProfile).toBe("static-spa");
+    const reports = buildCatalogCards().find((card) => card.id === "reports");
+    expect(reports?.originKind).toBe("cloudflare-worker");
+    expect(reports?.buildProfile).toBe("static-spa");
   });
 
-  it("locks the owner-gated dotfiles apps and the cockpit", () => {
+  it("locks the owner-gated dotfiles apps", () => {
     const cards = buildCatalogCards();
-    for (const id of ["usage-dashboard", "reports", "cockpit"]) {
+    for (const id of ["usage-dashboard", "reports"]) {
       const card = cards.find((candidate) => candidate.id === id);
       expect(card?.locked).toBe(true);
       expect(card?.accessEnvironment).toBe("private");

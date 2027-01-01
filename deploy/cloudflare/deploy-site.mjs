@@ -156,7 +156,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argumentsList = process.argv.slice(2);
   if (argumentsList.includes("--help")) {
     console.log(
-      "Usage: node deploy/cloudflare/deploy-site.mjs [--dry-run]\nBuilds registry-owned application profiles, deploys private Workers, then publishes the edge router with its routing table, service bindings and shared secret computed from the repository. Requires CLOUDFLARE_API_TOKEN, EDGE_SHARED_SECRET, ENABLE_DOTCOM_CANONICAL, ENABLE_KIRA_SESSION_TUNNEL and ENABLE_RIN_SESSION_TUNNEL, CLOUDFLARE_SNAPSHOT_DATABASE_ID and INGEST_PRODUCER_SECRET when snapshot ingestion is registered, CLOUDFLARE_SITE_HOSTNAME for private apps, and CLOUDFLARE_ACCOUNT_ID or the production variables file. Existing non-Cloudflare targets and Access policies are not modified.",
+      "Usage: node deploy/cloudflare/deploy-site.mjs [--dry-run]\nBuilds registry-owned application profiles, deploys private Workers, then publishes the edge router with its routing table, service bindings and shared secret computed from the repository. Requires CLOUDFLARE_API_TOKEN, EDGE_SHARED_SECRET and ENABLE_DOTCOM_CANONICAL, CLOUDFLARE_SNAPSHOT_DATABASE_ID and INGEST_PRODUCER_SECRET when snapshot ingestion is registered, CLOUDFLARE_SITE_HOSTNAME for private apps, and CLOUDFLARE_ACCOUNT_ID or the production variables file. Existing non-Cloudflare targets and Access policies are not modified.",
     );
   } else {
     if (argumentsList.some((argument) => argument !== "--dry-run"))

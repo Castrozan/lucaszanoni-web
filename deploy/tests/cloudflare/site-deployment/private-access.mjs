@@ -24,7 +24,7 @@ test("private apps require an existing non-bypass Access perimeter before rollou
     "/repository",
   ).applications;
   const gate = {
-    domain: "lucaszanoni.com/cockpit",
+    domain: "lucaszanoni.com/engineering/dotfiles/claude/usage",
     type: "self_hosted",
     policies: [{ decision: "allow" }],
   };
@@ -57,12 +57,12 @@ test("private routing preserves deliberate public child exceptions but cannot in
     "/repository",
   ).applications[0];
   const allow = {
-    domain: "lucaszanoni.com/cockpit",
+    domain: "lucaszanoni.com/engineering/dotfiles/claude/usage",
     type: "self_hosted",
     policies: [{ decision: "allow" }],
   };
   const bypass = {
-    domain: "lucaszanoni.com/cockpit/local-cockpit.py",
+    domain: "lucaszanoni.com/engineering/dotfiles/claude/usage/public.json",
     type: "self_hosted",
     policies: [{ decision: "bypass" }],
   };
@@ -75,10 +75,10 @@ test("private routing preserves deliberate public child exceptions but cannot in
   );
   const inherited = {
     ...application,
-    mountPath: "/cockpit/local-cockpit.py/private/",
+    mountPath: "/engineering/dotfiles/claude/usage/public.json/private/",
     accessApplicationProvisioning: {
       kind: "inherited-from-parent-path",
-      parentMountPath: "/cockpit/",
+      parentMountPath: "/engineering/dotfiles/claude/usage/",
     },
   };
   assert.throws(

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cockpitApp, shellApp } from "./app-registry/test-fixtures";
+import { usageDashboardApp, shellApp } from "./app-registry/test-fixtures";
 import {
   CROSS_SECTION_NAVIGATION_ROUTES,
   MICRO_FRONTEND_ROUTES,
@@ -17,7 +17,7 @@ describe("micro frontend route registry", () => {
     };
     vi.doMock("../src/app-registry.ts", () => ({
       appRegistry: [
-        cockpitApp,
+        usageDashboardApp,
         { ...shellApp, capabilities: ["generative-ai"], origin },
         {
           ...shellApp,
@@ -81,9 +81,11 @@ describe("micro frontend route registry", () => {
     }
   });
 
-  it("lands the authenticated owner in the cockpit after sign-in", () => {
-    expect(OWNER_SIGN_IN_ENTRY_ROUTE.id).toBe("cockpit");
-    expect(OWNER_SIGN_IN_ENTRY_ROUTE.mountPath).toBe("/cockpit/");
+  it("lands the authenticated owner on the usage dashboard after sign-in", () => {
+    expect(OWNER_SIGN_IN_ENTRY_ROUTE.id).toBe("usage-dashboard");
+    expect(OWNER_SIGN_IN_ENTRY_ROUTE.mountPath).toBe(
+      "/engineering/dotfiles/claude/usage/",
+    );
     expect(OWNER_SIGN_IN_ENTRY_ROUTE.accessModel.environment).toBe("private");
   });
 });

@@ -30,13 +30,4 @@ describe("LandingHeader", () => {
       screen.getByRole("link", { name: "ATRIUM" }).getAttribute("href"),
     ).toBe("/about");
   });
-
-  it("never advertises the private workspace on the public header", () => {
-    renderHeader();
-    const linkHrefs = screen
-      .getAllByRole("link")
-      .map((element) => element.getAttribute("href"));
-    expect(linkHrefs).not.toContain("/workspace/");
-    expect(screen.queryByRole("link", { name: "WORKSPACE" })).toBeNull();
-  });
 });

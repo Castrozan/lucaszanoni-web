@@ -13,11 +13,7 @@ function readProductionFlag(environment, name) {
   throw new Error(`Production edge flag ${name} must be true or false`);
 }
 
-export function createEdgeProductionConfiguration({
-  dotcomCanonical,
-  kiraSessionTunnel,
-  rinSessionTunnel,
-}) {
+export function createEdgeProductionConfiguration({ dotcomCanonical }) {
   return {
     servingDomain: dotcomCanonical ? CANONICAL_DOMAIN_NAME : ALIAS_DOMAIN_NAME,
     aliasRedirect: dotcomCanonical
@@ -26,23 +22,11 @@ export function createEdgeProductionConfiguration({
           statusCode: ALIAS_REDIRECT_STATUS_CODE,
         }
       : null,
-    cockpitSessionTunnels: {
-      kira: kiraSessionTunnel,
-      rin: rinSessionTunnel,
-    },
   };
 }
 
 export function readEdgeProductionConfiguration(environment) {
   return createEdgeProductionConfiguration({
     dotcomCanonical: readProductionFlag(environment, "ENABLE_DOTCOM_CANONICAL"),
-    kiraSessionTunnel: readProductionFlag(
-      environment,
-      "ENABLE_KIRA_SESSION_TUNNEL",
-    ),
-    rinSessionTunnel: readProductionFlag(
-      environment,
-      "ENABLE_RIN_SESSION_TUNNEL",
-    ),
   });
 }

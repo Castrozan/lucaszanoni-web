@@ -80,7 +80,9 @@ test("keeps data requests outside a mount on the existing 404 path", async () =>
     },
   };
   const response = await staticApplicationWorker.fetch(
-    new Request(`https://lucaszanoni.com/cockpit/data/${snapshotKey}`),
+    new Request(
+      `https://lucaszanoni.com/engineering/dotfiles/reports/data/${snapshotKey}`,
+    ),
     environment,
   );
   assert.equal(response.status, 404);

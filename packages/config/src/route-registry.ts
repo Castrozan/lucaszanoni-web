@@ -48,7 +48,7 @@ export function findMicroFrontendRoute(
 }
 
 export const OWNER_SIGN_IN_ENTRY_ROUTE: MicroFrontendRoute =
-  findMicroFrontendRoute("cockpit");
+  findMicroFrontendRoute("usage-dashboard");
 
 export function isPubliclyVisibleNavigationEntry(
   entry: AppRegistryEntry,

@@ -47,8 +47,6 @@ const registry = fc
 const productionConfiguration = fc
   .record({
     dotcomCanonical: fc.boolean(),
-    kiraSessionTunnel: fc.boolean(),
-    rinSessionTunnel: fc.boolean(),
   })
   .map(createEdgeProductionConfiguration);
 
@@ -71,7 +69,7 @@ function everyObjectHasSortedKeys(value) {
   );
 }
 
-test("external origins follow the registry, overridden by cockpit session tunnels, ordered by prefix", () => {
+test("external origins follow the registry, ordered by prefix", () => {
   fc.assert(
     fc.property(
       registry,
@@ -83,15 +81,6 @@ test("external origins follow the registry, overridden by cockpit session tunnel
         ).externalHttpsPrefixes;
         const prefixes = routes.map((route) => route.prefix);
         assert.ok(isSorted(prefixes));
-        const sessionPrefixes = [
-          "/cockpit/lifecycle",
-          ...(configuration.cockpitSessionTunnels.kira
-            ? ["/cockpit/kira-session/"]
-            : []),
-          ...(configuration.cockpitSessionTunnels.rin
-            ? ["/cockpit/rin-session/"]
-            : []),
-        ];
         const registryPrefixes = applications
           .filter(
             (application) =>
@@ -99,10 +88,7 @@ test("external origins follow the registry, overridden by cockpit session tunnel
               application.servingLocation?.kind !== "subdomain",
           )
           .map((application) => application.mountPath);
-        assert.deepEqual(
-          [...prefixes].sort(),
-          [...new Set([...registryPrefixes, ...sessionPrefixes])].sort(),
-        );
+        assert.deepEqual([...prefixes].sort(), [...registryPrefixes].sort());
         for (const application of applications) {
           const route = routes.find(
             (candidate) => candidate.prefix === application.mountPath,
@@ -110,16 +96,6 @@ test("external origins follow the registry, overridden by cockpit session tunnel
           if (!route) continue;
           assert.equal(route.originHost, application.origin.originHost);
           assert.equal(route.trusted, application.origin.trusted);
-        }
-        for (const route of routes.filter((candidate) =>
-          sessionPrefixes.includes(candidate.prefix),
-        )) {
-          assert.equal(route.trusted, true);
-          assert.ok(
-            route.originHost.endsWith(
-              `-session-origin.${configuration.servingDomain}`,
-            ),
-          );
         }
       },
     ),

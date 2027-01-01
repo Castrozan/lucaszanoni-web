@@ -129,7 +129,7 @@ test("Access readback preserves every policy without depending on provider list 
     },
     {
       id: "a",
-      domain: "example.test/cockpit",
+      domain: "example.test/reports",
       policies: [{ decision: "allow" }],
     },
   ];

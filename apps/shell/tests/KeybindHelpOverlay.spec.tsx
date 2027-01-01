@@ -45,7 +45,7 @@ describe("KeybindHelpOverlay", () => {
       </KeybindProvider>,
     );
     openOverlay();
-    expect(screen.getByText("Go to Cockpit")).toBeTruthy();
+    expect(screen.getByText("Go to Claude usage")).toBeTruthy();
     expect(screen.getByText("Go to Home")).toBeTruthy();
   });
 

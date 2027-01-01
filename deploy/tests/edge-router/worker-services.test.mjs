@@ -14,19 +14,19 @@ function createEnvironment() {
       },
     },
   });
-  const cockpit = applicationEnvironment("cockpit", "/cockpit/");
+  const reports = applicationEnvironment("reports", "/reports/");
   const shell = applicationEnvironment("shell", "/");
   return {
     assetRequests,
     environment: {
       EDGE_ROUTES: JSON.stringify({
         workerServicePrefixes: [
-          { prefix: "/cockpit/", binding: "APP_COCKPIT" },
+          { prefix: "/reports/", binding: "APP_REPORTS" },
           { prefix: "/", binding: "APP_SHELL" },
         ],
         externalHttpsPrefixes: [
           {
-            prefix: "/cockpit/terminal-session/",
+            prefix: "/reports/terminal-session/",
             originHost: "bridge.example.com",
             pathRewrite: "strip-mount-path",
             forwardedBasePath: "/",
@@ -36,8 +36,8 @@ function createEnvironment() {
       }),
       EDGE_SHARED_SECRET_HEADER_NAME: "X-Edge-Auth",
       EDGE_SHARED_SECRET: "test-secret",
-      APP_COCKPIT: {
-        fetch: (request) => staticApplicationWorker.fetch(request, cockpit),
+      APP_REPORTS: {
+        fetch: (request) => staticApplicationWorker.fetch(request, reports),
       },
       APP_SHELL: {
         fetch: (request) => staticApplicationWorker.fetch(request, shell),
@@ -47,9 +47,9 @@ function createEnvironment() {
 }
 
 for (const path of [
-  "/cockpit/",
-  "/cockpit/dashboard",
-  "/cockpit/assets/app.js?v=1",
+  "/reports/",
+  "/reports/dashboard",
+  "/reports/assets/app.js?v=1",
 ]) {
   test(`serves ${path} through its isolated private app service`, async () => {
     const { environment, assetRequests } = createEnvironment();
@@ -57,11 +57,11 @@ for (const path of [
       new Request(`https://lucaszanoni.com${path}`),
       environment,
     );
-    assert.equal(await response.text(), "cockpit");
+    assert.equal(await response.text(), "reports");
     const assetUrl = new URL(assetRequests[0].request.url);
     assert.equal(
       assetUrl.pathname + assetUrl.search,
-      path === "/cockpit/" ? "/index.html" : path.slice("/cockpit".length),
+      path === "/reports/" ? "/index.html" : path.slice("/reports".length),
     );
   });
 }
@@ -69,13 +69,13 @@ for (const path of [
 test("canonicalizes the bare app mount while preserving the query", async () => {
   const { environment, assetRequests } = createEnvironment();
   const response = await edgeRouterWorker.fetch(
-    new Request("https://lucaszanoni.com/cockpit?view=docs"),
+    new Request("https://lucaszanoni.com/reports?view=docs"),
     environment,
   );
   assert.equal(response.status, 308);
   assert.equal(
     response.headers.get("Location"),
-    "https://lucaszanoni.com/cockpit/?view=docs",
+    "https://lucaszanoni.com/reports/?view=docs",
   );
   assert.equal(assetRequests.length, 0);
 });
@@ -85,9 +85,9 @@ test("isolates public and private fallbacks even with an encoded namespace path"
   for (const [path, id] of [
     ["/", "shell"],
     ["/about", "shell"],
-    ["/cockpit-other/", "shell"],
-    ["/cockpit/docs", "cockpit"],
-    ["/%63ockpit/index.html", "shell"],
+    ["/reports-other/", "shell"],
+    ["/reports/docs", "reports"],
+    ["/%72eports/index.html", "shell"],
   ]) {
     const response = await edgeRouterWorker.fetch(
       new Request(`https://lucaszanoni.com${path}`),
@@ -108,7 +108,7 @@ test("a nested external route under a private app keeps the upgrade and identity
   };
   try {
     const response = await edgeRouterWorker.fetch(
-      new Request("https://lucaszanoni.com/cockpit/terminal-session/attach", {
+      new Request("https://lucaszanoni.com/reports/terminal-session/attach", {
         headers: {
           Upgrade: "websocket",
           "Cf-Access-Jwt-Assertion": "identity",
@@ -131,11 +131,11 @@ test("a nested external route under a private app keeps the upgrade and identity
 
 test("fails closed when a declared app service is absent", async () => {
   const { environment } = createEnvironment();
-  delete environment.APP_COCKPIT;
+  delete environment.APP_REPORTS;
   assert.equal(
     (
       await edgeRouterWorker.fetch(
-        new Request("https://lucaszanoni.com/cockpit/"),
+        new Request("https://lucaszanoni.com/reports/"),
         environment,
       )
     ).status,
@@ -147,7 +147,7 @@ test("private asset adapters reject requests outside their mount", async () => {
   const result = await staticApplicationWorker.fetch(
     new Request("https://lucaszanoni.com/public"),
     {
-      APPLICATION_MOUNT_PATH: "/cockpit/",
+      APPLICATION_MOUNT_PATH: "/reports/",
       ASSETS: {
         fetch: () => {
           throw new Error("must not read private assets");

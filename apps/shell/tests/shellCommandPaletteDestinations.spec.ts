@@ -10,7 +10,7 @@ describe("buildShellCommandPaletteDestinations", () => {
     expect(hrefs).toContain("/about");
     expect(hrefs).toContain("/catalog");
     expect(hrefs).toContain("/dynamic-ia-canvas/");
-    expect(hrefs).toContain("/cockpit/");
+    expect(hrefs).toContain("/engineering/dotfiles/claude/usage/");
   });
 
   it("offers paths only, leaving the landing sections to the status bar numbers", () => {

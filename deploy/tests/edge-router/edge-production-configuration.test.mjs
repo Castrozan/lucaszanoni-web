@@ -6,13 +6,10 @@ import { readEdgeProductionConfiguration } from "../../edge-router/edge-producti
 test("production flags must be the literal strings true or false", () => {
   const enabled = {
     ENABLE_DOTCOM_CANONICAL: "true",
-    ENABLE_KIRA_SESSION_TUNNEL: "true",
-    ENABLE_RIN_SESSION_TUNNEL: "false",
   };
   assert.deepEqual(readEdgeProductionConfiguration(enabled), {
     servingDomain: "lucaszanoni.com",
     aliasRedirect: { canonicalHost: "lucaszanoni.com", statusCode: 301 },
-    cockpitSessionTunnels: { kira: true, rin: false },
   });
   fc.assert(
     fc.property(

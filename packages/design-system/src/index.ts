@@ -9,7 +9,6 @@ export type { BreadcrumbStep } from "./navigation/breadcrumb-trail";
 export { buildBreadcrumbTrail } from "./navigation/breadcrumb-trail";
 export type { AppShellProps } from "./components/AppShell";
 export { AppShell } from "./components/AppShell";
-export { DriveYourOwnMachineCallToAction } from "./components/DriveYourOwnMachineCallToAction";
 export { cn } from "./lib/utils";
 export type { ButtonProps } from "./components/ui/button";
 export { Button, buttonVariants } from "./components/ui/button";
@@ -62,17 +61,11 @@ export type { KeybindProviderProps } from "./keybinds/KeybindProvider";
 export { KeybindProvider } from "./keybinds/KeybindProvider";
 export { useKeybind } from "./keybinds/useKeybind";
 export { useKeybindRegistry } from "./keybinds/useKeybindRegistry";
-export {
-  TERMINAL_ICON_FONT_FAMILY,
-  whenTerminalIconFontLoaded,
-} from "./fonts/terminal-icon-font";
 export type {
   KeybindRegistration,
   KeybindContextValue,
 } from "./keybinds/keybindContext";
 export type { KeybindBindingView } from "./keybinds/keybindViews";
-export { LEADER_CAPTURE_SURFACE_ATTRIBUTE } from "./keybinds/keybindProviderHelpers";
-export { controlByteForLeaderBinding } from "./keybinds/leaderControlByte";
 export type { KeybindNavigationAction } from "./keybinds/keybindNavigationActionList";
 export { buildKeybindNavigationActions } from "./keybinds/keybindNavigationActionList";
 export {

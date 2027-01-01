@@ -49,12 +49,6 @@ describe("per-application snapshot artifact locations", () => {
       reportArtifactsBaseUrl:
         "https://lucaszanoni.com/engineering/dotfiles/reports/data/reports/",
     },
-    cockpit: {
-      artifactStoreBaseUrl: "https://lucaszanoni.com/cockpit/data/",
-      usageSnapshotsUrl:
-        "https://lucaszanoni.com/cockpit/data/aggregate/machine-usage-snapshots.json",
-      reportArtifactsBaseUrl: "https://lucaszanoni.com/cockpit/data/reports/",
-    },
   } as const;
 
   for (const [applicationId, expectedLocations] of Object.entries(
@@ -68,7 +62,7 @@ describe("per-application snapshot artifact locations", () => {
   }
 
   it("fails clearly for an unknown application identifier", () => {
-    for (const applicationId of ["", "missing-application", "Cockpit"]) {
+    for (const applicationId of ["", "missing-application", "Reports"]) {
       expect(() =>
         createApplicationSnapshotArtifactLocations(applicationId),
       ).toThrow(`Unknown application for snapshot artifacts: ${applicationId}`);
@@ -87,7 +81,7 @@ describe("per-application snapshot artifact locations", () => {
       "http://lucaszanoni.com",
       "https://user:password@lucaszanoni.com",
       "https://user@lucaszanoni.com",
-      "https://lucaszanoni.com/cockpit/",
+      "https://lucaszanoni.com/reports/",
       "https://lucaszanoni.com/?token=value",
       "https://lucaszanoni.com/#fragment",
       "https://lucaszanoni.com?",

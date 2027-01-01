@@ -5,7 +5,7 @@ import {
   useScrollToHashSection,
 } from "../../src/landing/useScrollToHashSection";
 
-const KNOWN_SECTION_IDS = ["hero", "cockpit"] as const;
+const KNOWN_SECTION_IDS = ["hero", "showcase"] as const;
 
 function ScrollToHashSectionHost() {
   useScrollToHashSection(KNOWN_SECTION_IDS);
@@ -28,11 +28,11 @@ afterEach(() => {
 
 describe("readHashSectionId", () => {
   it("returns the id for a hash carrying the leading hash mark", () => {
-    expect(readHashSectionId("#cockpit", KNOWN_SECTION_IDS)).toBe("cockpit");
+    expect(readHashSectionId("#showcase", KNOWN_SECTION_IDS)).toBe("showcase");
   });
 
   it("tolerates a hash passed without the leading hash mark", () => {
-    expect(readHashSectionId("cockpit", KNOWN_SECTION_IDS)).toBe("cockpit");
+    expect(readHashSectionId("showcase", KNOWN_SECTION_IDS)).toBe("showcase");
   });
 
   it("returns null for an unknown fragment", () => {
@@ -48,7 +48,7 @@ describe("useScrollToHashSection", () => {
   it("scrolls the section matching the initial hash into view on mount", () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
-    window.location.hash = "#cockpit";
+    window.location.hash = "#showcase";
 
     render(<ScrollToHashSectionHost />);
 

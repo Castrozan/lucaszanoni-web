@@ -36,7 +36,6 @@ describe("LandingFooter", () => {
     const linkHrefs = screen
       .getAllByRole("link")
       .map((element) => element.getAttribute("href"));
-    expect(linkHrefs).toContain("/#cockpit");
     expect(linkHrefs).toContain("/#showcase");
     expect(linkHrefs).toContain("/#about");
   });

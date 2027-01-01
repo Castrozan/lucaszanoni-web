@@ -117,12 +117,8 @@ export default {
       const externalOriginRequest = new Request(externalOriginUrl, request);
       externalOriginRequest.headers.delete(env.EDGE_SHARED_SECRET_HEADER_NAME);
       stripCloudflareAccessSessionCookies(externalOriginRequest);
-      const accessAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
-      externalOriginRequest.headers.delete("Cf-Access-Token");
       if (!externalHttpsRoute.trusted) {
         externalOriginRequest.headers.delete("Cf-Access-Jwt-Assertion");
-      } else if (accessAssertion) {
-        externalOriginRequest.headers.set("Cf-Access-Token", accessAssertion);
       }
       return fetch(externalOriginRequest);
     }

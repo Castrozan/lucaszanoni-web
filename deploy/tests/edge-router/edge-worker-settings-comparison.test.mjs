@@ -13,8 +13,6 @@ import { verifyLiveEdgeEquivalence } from "../../edge-router/verify-live-edge-eq
 
 const productionEnvironment = {
   ENABLE_DOTCOM_CANONICAL: "true",
-  ENABLE_KIRA_SESSION_TUNNEL: "true",
-  ENABLE_RIN_SESSION_TUNNEL: "true",
 };
 
 const configuration = createEdgeWorkerConfiguration({
@@ -22,8 +20,6 @@ const configuration = createEdgeWorkerConfiguration({
   workerApplications: selectWorkerApplications(appRegistry),
   configuration: createEdgeProductionConfiguration({
     dotcomCanonical: true,
-    kiraSessionTunnel: true,
-    rinSessionTunnel: true,
   }),
   repositoryDirectory: "/repository",
 });

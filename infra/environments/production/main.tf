@@ -11,11 +11,6 @@ locals {
       )
       audience_kind = try(app.accessModel.audience.kind, "owner")
       audience_key  = try(app.accessModel.audience.audienceKey, "")
-      direct_origin_domains = sort([
-        for inherited_app in local.app_registry :
-        "${inherited_app.origin.originHost}${trimsuffix(app.mountPath, "/")}"
-        if try(inherited_app.accessApplicationProvisioning.parentMountPath, "") == app.mountPath && try(inherited_app.origin.trusted, false)
-      ])
     }
     if app.accessModel.environment != "public" && try(app.accessApplicationProvisioning.kind, "dedicated") != "inherited-from-parent-path"
   }

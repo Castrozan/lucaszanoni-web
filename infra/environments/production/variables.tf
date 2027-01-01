@@ -57,7 +57,7 @@ variable "google_sso_client_secret" {
 variable "enable_chise_session_tunnel" {
   type        = bool
   default     = false
-  description = "Whether to provision the locally-managed Cloudflare Tunnel that publishes the owner-only cockpit session bridge on chise to the edge. Defaults off so a push applies no public origin; flipped on together with chise_session_tunnel_secret only once the connector credentials are minted into chise's agenix store, which is the single irreversible step that exposes the Access-gated session shell."
+  description = "Whether to provision the locally-managed Cloudflare Tunnel named lucaszanoni-chise-session, which publishes the routes chise declares for chise-session-origin. Defaults off so a push applies no public origin; flipped together with chise_session_tunnel_secret once the connector credentials are minted into chise's agenix store."
 }
 
 variable "chise_session_tunnel_secret" {
@@ -70,7 +70,7 @@ variable "chise_session_tunnel_secret" {
 variable "enable_kira_session_tunnel" {
   type        = bool
   default     = false
-  description = "Whether to provision the locally-managed Cloudflare Tunnel that publishes kira's own cockpit session bridge (the owner's laptop, serving its own tmux sessions directly) to the edge, so the workspace connects to kira without the chise SSH relay. Defaults off so a push applies no public origin; flipped on together with kira_session_tunnel_secret once the connector credentials are minted into kira's agenix store."
+  description = "Whether to provision the locally-managed Cloudflare Tunnel named lucaszanoni-kira-session, which publishes the routes kira declares for kira-session-origin. Defaults off so a push applies no public origin; flipped together with kira_session_tunnel_secret once the connector credentials are minted into kira's agenix store."
 }
 
 variable "kira_session_tunnel_secret" {
@@ -83,7 +83,7 @@ variable "kira_session_tunnel_secret" {
 variable "enable_rin_session_tunnel" {
   type        = bool
   default     = false
-  description = "Whether to provision the locally-managed Cloudflare Tunnel that publishes rin's own cockpit session bridge (serving its own tmux sessions directly) to the edge, so the workspace connects to rin without the chise SSH relay. Defaults off so a push applies no public origin; flipped on together with rin_session_tunnel_secret once the connector credentials are minted into rin's agenix store."
+  description = "Whether to provision the locally-managed Cloudflare Tunnel named lucaszanoni-rin-session, which publishes the routes rin declares for rin-session-origin. Defaults off so a push applies no public origin; flipped together with rin_session_tunnel_secret once the connector credentials are minted into rin's agenix store."
 }
 
 variable "rin_session_tunnel_secret" {

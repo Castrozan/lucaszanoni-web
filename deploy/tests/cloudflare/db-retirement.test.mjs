@@ -30,8 +30,6 @@ test("the deployment adapter projects database retirement ahead of its external 
   const plan = createSiteDeploymentPlan(
     createEdgeProductionConfiguration({
       dotcomCanonical: true,
-      kiraSessionTunnel: false,
-      rinSessionTunnel: false,
     }),
     appRegistry,
     "/repository",
@@ -70,7 +68,7 @@ test("database retirement never captures sibling path prefixes", async () => {
     "/db-old/",
     "/db2/",
     "/",
-    "/cockpit/",
+    "/engineering/dotfiles/reports/",
   ]) {
     const response = await edgeWorker.fetch(
       new Request(`https://lucaszanoni.com${pathname}`),

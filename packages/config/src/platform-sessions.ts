@@ -10,13 +10,6 @@ export interface PlatformWindow {
 const SESSION_WINDOW_DECLARATIONS: Partial<
   Record<MicroFrontendId, readonly PlatformWindow[]>
 > = {
-  cockpit: [
-    { id: "cockpit-dashboard", label: "Dashboard", path: "/cockpit/" },
-    { id: "cockpit-terminal", label: "Terminal", path: "/cockpit/terminal" },
-    { id: "cockpit-session", label: "Session", path: "/cockpit/session" },
-    { id: "cockpit-docs", label: "Docs", path: "/cockpit/docs" },
-    { id: "cockpit-user", label: "User", path: "/cockpit/user" },
-  ],
   reports: [
     {
       id: "reports",

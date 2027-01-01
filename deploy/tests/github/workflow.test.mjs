@@ -16,7 +16,6 @@ test("production deployment requires every GitHub verification job and only a ma
   );
   for (const job of [
     "build-and-test",
-    "cockpit-e2e",
     "shell-e2e",
     "cloudflare-edge-module-test",
     "cloudflare-access-module-test",
@@ -142,11 +141,7 @@ test("the edge deploy receives its shared secret and production routing flags fr
     deploymentStep,
     /EDGE_SHARED_SECRET: \$\{\{ secrets\.EDGE_SHARED_SECRET_VALUE \}\}/,
   );
-  for (const flag of [
-    "ENABLE_DOTCOM_CANONICAL",
-    "ENABLE_KIRA_SESSION_TUNNEL",
-    "ENABLE_RIN_SESSION_TUNNEL",
-  ]) {
+  for (const flag of ["ENABLE_DOTCOM_CANONICAL"]) {
     assert.match(
       deploymentStep,
       new RegExp(`${flag}: \\$\\{\\{ vars\\.${flag} \\}\\}`),

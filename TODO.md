@@ -20,7 +20,7 @@ every app via `KeybindProvider`: the registry is the single source of truth, wit
 toggles, `/` opens, `Leader p` opens; no parallel window listener). A help overlay (`?`) lists every live
 binding, the leader, and conflicts; from its Edit mode any action and the leader rebind via key capture,
 reset to default, and persist to localStorage (applied live, surviving reload). Cross-app navigation is
-registered through the engine as leader-g sequences (`Leader g c` to Cockpit, etc.), so it is both
+registered through the engine as leader-g sequences (`Leader g u` to Claude usage, etc.), so it is both
 discoverable in the overlay and rebindable.
 
 ## Infra

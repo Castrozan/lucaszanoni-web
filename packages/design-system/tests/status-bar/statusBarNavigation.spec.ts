@@ -26,9 +26,9 @@ function buildLinkWindow(
 ): StatusBarLinkWindowModel {
   return {
     kind: "link",
-    id: "cockpit",
-    label: "Cockpit",
-    href: "/cockpit/",
+    id: "reports",
+    label: "Reports",
+    href: "/reports/",
     isActive: false,
     ...overrides,
   };
@@ -74,9 +74,9 @@ describe("activateStatusBarWindow", () => {
   it("navigates to the href for an inactive link window", () => {
     const assignSpy = stubWindowLocationAssign();
     activateStatusBarWindow(
-      buildLinkWindow({ isActive: false, href: "/cockpit/dashboard" }),
+      buildLinkWindow({ isActive: false, href: "/reports/dashboard" }),
     );
-    expect(assignSpy).toHaveBeenCalledWith("/cockpit/dashboard");
+    expect(assignSpy).toHaveBeenCalledWith("/reports/dashboard");
   });
 });
 

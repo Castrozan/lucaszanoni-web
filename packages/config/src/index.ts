@@ -3,8 +3,6 @@ export {
   SHELL_MOUNT_PATH,
   USAGE_DASHBOARD_MOUNT_PATH,
   REPORTS_MOUNT_PATH,
-  COCKPIT_MOUNT_PATH,
-  WORKSPACE_MOUNT_PATH,
 } from "./mount-paths.ts";
 export type { MicroFrontendId, MicroFrontendRoute } from "./route-registry.ts";
 export {

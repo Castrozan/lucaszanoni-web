@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildLandingStatusBarModel } from "../../src/landing/LandingStatusBar";
 import {
-  COCKPIT_SECTION_ID,
+  ABOUT_SECTION_ID,
   HERO_SECTION_ID,
   LANDING_SECTIONS,
   SHOWCASE_SECTION_ID,
@@ -33,12 +33,12 @@ describe("buildLandingStatusBarModel", () => {
   });
 
   it("flags exactly the window matching the active section id as active", () => {
-    const model = buildLandingStatusBarModel(COCKPIT_SECTION_ID);
+    const model = buildLandingStatusBarModel(ABOUT_SECTION_ID);
     const activeWindows = model.windows.filter(
       (statusBarWindow) => statusBarWindow.isActive,
     );
     expect(activeWindows).toHaveLength(1);
-    expect(activeWindows[0]?.id).toBe(COCKPIT_SECTION_ID);
+    expect(activeWindows[0]?.id).toBe(ABOUT_SECTION_ID);
   });
 
   it("scrolls the matching section element into view when its window is selected", () => {

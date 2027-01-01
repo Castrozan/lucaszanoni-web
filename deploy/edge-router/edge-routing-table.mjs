@@ -12,30 +12,7 @@ const externalHttpsRoute = ({
   trusted,
 }) => ({ forwardedBasePath, originHost, pathRewrite, prefix, trusted });
 
-function cockpitSessionRoutes({ servingDomain, cockpitSessionTunnels }) {
-  const sessionTunnelRoute = (machineName) =>
-    externalHttpsRoute({
-      prefix: `/cockpit/${machineName}-session/`,
-      originHost: `${machineName}-session-origin.${servingDomain}`,
-      pathRewrite: "strip-mount-path",
-      forwardedBasePath: "/cockpit/",
-      trusted: true,
-    });
-  return [
-    externalHttpsRoute({
-      prefix: "/cockpit/lifecycle",
-      originHost: `chise-session-origin.${servingDomain}`,
-      pathRewrite: "preserve",
-      forwardedBasePath: "",
-      trusted: true,
-    }),
-    ...Object.entries(cockpitSessionTunnels)
-      .filter(([, enabled]) => enabled)
-      .map(([machineName]) => sessionTunnelRoute(machineName)),
-  ];
-}
-
-function externalHttpsPrefixes(registry, configuration) {
+function externalHttpsPrefixes(registry) {
   const routesByPrefix = new Map();
   for (const application of registry) {
     if (
@@ -51,8 +28,6 @@ function externalHttpsPrefixes(registry, configuration) {
       }),
     );
   }
-  for (const route of cockpitSessionRoutes(configuration))
-    routesByPrefix.set(route.prefix, route);
   return [...routesByPrefix.values()].sort((left, right) =>
     compareLexically(left.prefix, right.prefix),
   );
@@ -81,7 +56,7 @@ export function createEdgeRoutingTable({
 }) {
   return {
     aliasRedirect: configuration.aliasRedirect,
-    externalHttpsPrefixes: externalHttpsPrefixes(registry, configuration),
+    externalHttpsPrefixes: externalHttpsPrefixes(registry),
     retiredPrefixes: registry
       .filter((application) => application.status === "retired")
       .map((application) => ({ prefix: application.mountPath })),

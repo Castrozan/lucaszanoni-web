@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { appRegistry } from "../../../packages/config/src/app-registry.ts";
-import {
-  createApplicationBuildEnvironment,
-  createSiteDeploymentPlan,
-} from "../../cloudflare/application-deployment.mjs";
+import { createSiteDeploymentPlan } from "../../cloudflare/application-deployment.mjs";
 import { createEdgeProductionConfiguration } from "../../edge-router/edge-production-configuration.mjs";
 
 const remainingStaticApplications = [
@@ -23,11 +20,6 @@ const remainingStaticApplications = [
     mountPath: "/engineering/dotfiles/reports/",
     accessModel: { environment: "private", audience: { kind: "owner" } },
   },
-  {
-    id: "workspace",
-    mountPath: "/workspace/",
-    accessModel: { environment: "private", audience: { kind: "owner" } },
-  },
 ];
 
 const remainingStaticApplicationIds = remainingStaticApplications.map(
@@ -35,19 +27,15 @@ const remainingStaticApplicationIds = remainingStaticApplications.map(
 );
 
 const workerApplicationIds = [
-  "cockpit",
   "shell",
   "usage-dashboard",
   "reports",
-  "workspace",
   "stack-launcher",
   "studio",
 ];
 
 const edgeProductionConfiguration = createEdgeProductionConfiguration({
   dotcomCanonical: true,
-  kiraSessionTunnel: true,
-  rinSessionTunnel: true,
 });
 
 function findApplication(identifier) {
@@ -65,7 +53,7 @@ function planFor(registry) {
   );
 }
 
-test("the four remaining static apps are canonical Cloudflare Worker targets", () => {
+test("the three remaining static apps are canonical Cloudflare Worker targets", () => {
   for (const expected of remainingStaticApplications) {
     const application = findApplication(expected.id);
     assert.ok(application, `${expected.id} is registered`);
@@ -80,16 +68,6 @@ test("the four remaining static apps are canonical Cloudflare Worker targets", (
     assert.equal(application.source.appDirectoryName, expected.id);
     assert.equal(application.source.buildProfile, "static-spa");
   }
-});
-
-test("Workspace resolves the real compute flag and machine endpoint even when the caller supplies false", () => {
-  const workspace = findApplication("workspace");
-  const environment = createApplicationBuildEnvironment(workspace.source, {
-    COCKPIT_WORKSPACE_MACHINES: "machines",
-    VITE_COCKPIT_REAL_COMPUTE: "false",
-  });
-  assert.equal(environment.VITE_COCKPIT_REAL_COMPUTE, "true");
-  assert.equal(environment.VITE_COCKPIT_WORKSPACE_MACHINES, "machines");
 });
 
 test("each remaining static app is its own Worker asset service with public endpoints disabled", () => {
@@ -149,8 +127,6 @@ test("the public shell binds the root route to its Worker", () => {
       ["/engineering/dotfiles/reports/", "APP_REPORTS"],
       ["/dynamic-ia-interfaces/", "APP_DYNAMIC_IA_INTERFACES"],
       ["/dynamic-ia-canvas/", "APP_DYNAMIC_IA_CANVAS"],
-      ["/workspace/", "APP_WORKSPACE"],
-      ["/cockpit/", "APP_COCKPIT"],
       ["/ingest/", "APP_INGEST"],
       ["/studio/", "APP_STUDIO"],
       ["/stack/", "APP_STACK_LAUNCHER"],
@@ -160,7 +136,7 @@ test("the public shell binds the root route to its Worker", () => {
   assert.equal(Object.hasOwn(edgeRoutes, "prefixes"), false);
 });
 
-test("registry external origins and cockpit session tunnels route through the edge", () => {
+test("registry external origins route through the edge", () => {
   const edgeRoutes = JSON.parse(
     planFor(appRegistry).edgeConfiguration.vars.EDGE_ROUTES,
   );
@@ -169,10 +145,6 @@ test("registry external origins and cockpit session tunnels route through the ed
       (route) => `${route.prefix} ${route.originHost} ${route.pathRewrite}`,
     ),
     [
-      "/cockpit/kira-session/ kira-session-origin.lucaszanoni.com strip-mount-path",
-      "/cockpit/lifecycle chise-session-origin.lucaszanoni.com preserve",
-      "/cockpit/rin-session/ rin-session-origin.lucaszanoni.com strip-mount-path",
-      "/cockpit/terminal-session/ chise-session-origin.lucaszanoni.com preserve",
       "/db/ example.com preserve",
       "/stack/wake/ chise-session-origin.lucaszanoni.com preserve",
     ],

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { parseAppRegistry } from "../../src/app-registry/parser";
 import { AppRegistryValidationError } from "../../src/app-registry/types";
-import { cockpitApp, shellApp } from "./test-fixtures";
+import { reportsApp, shellApp } from "./test-fixtures";
 
 describe("Worker static assets", () => {
   it("preserves the private owner policy on a Worker origin", () => {
-    const [application] = parseAppRegistry([cockpitApp]);
+    const [application] = parseAppRegistry([reportsApp]);
     expect(application?.origin).toEqual({
       kind: "cloudflare-worker",
-      scriptName: "lucaszanoni-cockpit",
+      scriptName: "lucaszanoni-reports",
     });
     expect(application?.accessModel).toEqual({
       environment: "private",
@@ -21,7 +21,7 @@ describe("Worker static assets", () => {
       parseAppRegistry([
         shellApp,
         {
-          ...cockpitApp,
+          ...reportsApp,
           source: { ...shellApp.source },
         },
       ]),
@@ -31,7 +31,7 @@ describe("Worker static assets", () => {
 
 describe("source-independent registry contract", () => {
   it("requires source for a Worker origin", () => {
-    const { source: _source, ...entry } = cockpitApp;
+    const { source: _source, ...entry } = reportsApp;
     expect(() => parseAppRegistry([entry])).toThrow(
       /requires repository source/,
     );
@@ -97,12 +97,12 @@ describe("source-independent registry contract", () => {
   it("rejects duplicate Worker script names", () => {
     expect(() =>
       parseAppRegistry([
-        cockpitApp,
+        reportsApp,
         {
-          ...cockpitApp,
-          id: "cockpit-clone",
-          mountPath: "/cockpit-clone/",
-          source: { ...cockpitApp.source, appDirectoryName: "cockpit-clone" },
+          ...reportsApp,
+          id: "reports-clone",
+          mountPath: "/reports-clone/",
+          source: { ...reportsApp.source, appDirectoryName: "reports-clone" },
         },
       ]),
     ).toThrow(/scriptName/);

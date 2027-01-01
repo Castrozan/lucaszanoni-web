@@ -3,11 +3,6 @@ import {
   dynamicIaCanvasApp,
   dynamicIaInterfacesApp,
 } from "./dynamic-service-fixtures";
-import {
-  terminalSessionApp,
-  kiraSessionApp,
-  rinSessionApp,
-} from "./session-fixtures";
 
 export const shellApp: AppRegistryEntry = {
   id: "shell",
@@ -84,54 +79,6 @@ export const dbApp: AppRegistryEntry = {
     forwardedBasePath: "",
     trusted: false,
   },
-};
-
-export const cockpitApp: AppRegistryEntry = {
-  id: "cockpit",
-  capabilities: ["snapshot-data"],
-  mountPath: "/cockpit/",
-  navigationLabel: "Cockpit",
-  description: "Owner cockpit landing with quick access, live usage, and data.",
-  showInCrossSectionNavigation: false,
-  status: "active",
-  accessModel: { environment: "private", audience: { kind: "owner" } },
-  source: {
-    appPackageName: "@platform/cockpit",
-    appDirectoryName: "cockpit",
-    buildProfile: "static-spa",
-    publicBuildEnvironment: {
-      VITE_COCKPIT_REAL_COMPUTE: "true",
-      VITE_COCKPIT_REPOSITORY_URL:
-        "https://github.com/Castrozan/lucaszanoni-web",
-    },
-    publicBuildEnvironmentReferences: {
-      VITE_COCKPIT_WORKSPACE_MACHINES: "COCKPIT_WORKSPACE_MACHINES",
-    },
-  },
-  origin: { kind: "cloudflare-worker", scriptName: "lucaszanoni-cockpit" },
-};
-
-export { terminalSessionApp, kiraSessionApp, rinSessionApp };
-
-export const workspaceApp: AppRegistryEntry = {
-  id: "workspace",
-  mountPath: "/workspace/",
-  navigationLabel: "Workspace",
-  description:
-    "Owner-only keyboard-first terminal that orchestrates AI agent sessions across the owner's machines over tmux.",
-  showInCrossSectionNavigation: false,
-  status: "active",
-  accessModel: { environment: "private", audience: { kind: "owner" } },
-  source: {
-    appPackageName: "@platform/workspace",
-    appDirectoryName: "workspace",
-    buildProfile: "static-spa",
-    publicBuildEnvironment: { VITE_COCKPIT_REAL_COMPUTE: "true" },
-    publicBuildEnvironmentReferences: {
-      VITE_COCKPIT_WORKSPACE_MACHINES: "COCKPIT_WORKSPACE_MACHINES",
-    },
-  },
-  origin: { kind: "cloudflare-worker", scriptName: "lucaszanoni-workspace" },
 };
 
 export { dynamicIaCanvasApp, dynamicIaInterfacesApp };
@@ -225,11 +172,6 @@ export const todaysApps: readonly AppRegistryEntry[] = [
   usageDashboardApp,
   reportsApp,
   dbApp,
-  cockpitApp,
-  terminalSessionApp,
-  kiraSessionApp,
-  rinSessionApp,
-  workspaceApp,
   studioApp,
   dynamicIaCanvasApp,
   dynamicIaInterfacesApp,

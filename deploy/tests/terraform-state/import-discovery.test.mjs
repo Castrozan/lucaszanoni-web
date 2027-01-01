@@ -26,11 +26,11 @@ const liveObjects = {
     { id: "route-other", pattern: "other.example.test/*" },
   ],
   [`accounts/${accountId}/access/policies`]: [
-    { id: "policy-cockpit", name: "site-cockpit-allow" },
+    { id: "policy-reports", name: "site-reports-allow" },
   ],
   [`accounts/${accountId}/access/apps`]: [
-    { id: "app-cockpit", name: "site-cockpit", domain: "example.test/cockpit" },
-    { id: "app-stale", name: "site-cockpit", domain: "example.test/old" },
+    { id: "app-reports", name: "site-reports", domain: "example.test/reports" },
+    { id: "app-stale", name: "site-reports", domain: "example.test/old" },
   ],
   [`accounts/${accountId}/access/identity_providers`]: [
     { id: "idp-google", name: "Google", type: "google" },
@@ -77,20 +77,20 @@ const declaredResources = [
     },
   ),
   creation(
-    'module.access[0].cloudflare_zero_trust_access_policy.app["cockpit"]',
+    'module.access[0].cloudflare_zero_trust_access_policy.app["reports"]',
     "cloudflare_zero_trust_access_policy",
     {
       account_id: accountId,
-      name: "site-cockpit-allow",
+      name: "site-reports-allow",
     },
   ),
   creation(
-    'module.access[0].cloudflare_zero_trust_access_application.app["cockpit"]',
+    'module.access[0].cloudflare_zero_trust_access_application.app["reports"]',
     "cloudflare_zero_trust_access_application",
     {
       account_id: accountId,
-      name: "site-cockpit",
-      domain: "example.test/cockpit",
+      name: "site-reports",
+      domain: "example.test/reports",
     },
   ),
   creation(
@@ -123,15 +123,15 @@ test("resolves every declared resource to its provider import identifier", async
       `${zoneId}/record-apex`,
       `${zoneId}/ssl`,
       `${zoneId}/route-catch-all`,
-      `${accountId}/policy-cockpit`,
-      `accounts/${accountId}/app-cockpit`,
+      `${accountId}/policy-reports`,
+      `accounts/${accountId}/app-reports`,
       `accounts/${accountId}/idp-google`,
       `${accountId}/tunnel-live`,
     ],
   );
   assert.match(
     renderImportBlocks(targets.slice(4, 5)),
-    /^import \{\n  to = module\.access\[0\]\.cloudflare_zero_trust_access_application\.app\["cockpit"\]\n  id = "accounts\/account-synthetic\/app-cockpit"\n\}\n$/,
+    /^import \{\n  to = module\.access\[0\]\.cloudflare_zero_trust_access_application\.app\["reports"\]\n  id = "accounts\/account-synthetic\/app-reports"\n\}\n$/,
   );
 });
 

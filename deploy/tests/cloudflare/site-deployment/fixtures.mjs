@@ -5,7 +5,7 @@ const syntheticExternalOriginApplicationIds = ["shell", "reports"];
 
 export const appRegistry = canonicalRegistry
   .filter((application) =>
-    ["shell", "cockpit", "reports"].includes(application.id),
+    ["shell", "usage-dashboard", "reports"].includes(application.id),
   )
   .map((application) => ({ ...application, capabilities: [] }))
   .map((application) =>
@@ -25,8 +25,6 @@ export const appRegistry = canonicalRegistry
 
 export const edgeProductionConfiguration = createEdgeProductionConfiguration({
   dotcomCanonical: true,
-  kiraSessionTunnel: true,
-  rinSessionTunnel: true,
 });
 
 export function twoApplicationRegistry() {

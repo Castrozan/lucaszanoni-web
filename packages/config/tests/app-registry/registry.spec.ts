@@ -5,7 +5,7 @@ import appRegistrySchema from "../../src/app-registry.schema.json";
 import { appRegistry } from "../../src/app-registry";
 import type { MicroFrontendId } from "../../src/app-registry";
 import { CROSS_SECTION_NAVIGATION_ROUTES } from "../../src/route-registry";
-import { todaysApps, shellApp, cockpitApp } from "./test-fixtures";
+import { todaysApps, shellApp, reportsApp } from "./test-fixtures";
 
 describe("application registry", () => {
   it("mirrors today's registered apps exactly", () => {
@@ -49,7 +49,7 @@ describe("application registry json schema", () => {
   const ajv = new Ajv({ allErrors: true });
   const validate = ajv.compile(appRegistrySchema);
 
-  it.each([shellApp, cockpitApp])(
+  it.each([shellApp, reportsApp])(
     "requires source for repository hosting $origin.kind",
     (entry) => {
       const { source: _source, ...withoutSource } = entry;
@@ -101,8 +101,8 @@ describe("application registry json schema", () => {
       expect(
         validate([
           {
-            ...cockpitApp,
-            origin: { ...cockpitApp.origin, [field]: "obsolete" },
+            ...reportsApp,
+            origin: { ...reportsApp.origin, [field]: "obsolete" },
           },
         ]),
       ).toBe(false);

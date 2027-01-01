@@ -9,12 +9,12 @@ output "edge_name_servers" {
 
 output "chise_session_tunnel_id" {
   value       = one(module.chise_session_tunnel[*].tunnel_id)
-  description = "Id of the locally-managed Cloudflare Tunnel fronting chise's session bridge. Null until enable_chise_session_tunnel is set; feeds chise's cloudflared connector tunnelId."
+  description = "Id of the locally-managed Cloudflare Tunnel that publishes chise. Null until enable_chise_session_tunnel is set; feeds chise's cloudflared connector tunnelId."
 }
 
 output "chise_session_tunnel_origin_hostname" {
   value       = one(module.chise_session_tunnel[*].origin_hostname)
-  description = "Cloudflare-proxied origin hostname the edge route targets for chise's session bridge. Null until enable_chise_session_tunnel is set."
+  description = "Cloudflare-proxied origin hostname the edge routes target on chise. Null until enable_chise_session_tunnel is set."
 }
 
 output "chise_session_connector_credentials_json" {
@@ -25,12 +25,12 @@ output "chise_session_connector_credentials_json" {
 
 output "kira_session_tunnel_id" {
   value       = one(module.kira_session_tunnel[*].tunnel_id)
-  description = "Id of the locally-managed Cloudflare Tunnel fronting kira's own session bridge. Null until enable_kira_session_tunnel is set; feeds kira's cloudflared connector tunnelId."
+  description = "Id of the locally-managed Cloudflare Tunnel that publishes kira. Null until enable_kira_session_tunnel is set; feeds kira's cloudflared connector tunnelId."
 }
 
 output "kira_session_tunnel_origin_hostname" {
   value       = one(module.kira_session_tunnel[*].origin_hostname)
-  description = "Cloudflare-proxied origin hostname the edge route targets for kira's session bridge. Null until enable_kira_session_tunnel is set."
+  description = "Cloudflare-proxied origin hostname the edge routes target on kira. Null until enable_kira_session_tunnel is set."
 }
 
 output "kira_session_connector_credentials_json" {
@@ -41,12 +41,12 @@ output "kira_session_connector_credentials_json" {
 
 output "rin_session_tunnel_id" {
   value       = one(module.rin_session_tunnel[*].tunnel_id)
-  description = "Id of the locally-managed Cloudflare Tunnel fronting rin's own session bridge. Null until enable_rin_session_tunnel is set; feeds rin's cloudflared connector tunnelId."
+  description = "Id of the locally-managed Cloudflare Tunnel that publishes rin. Null until enable_rin_session_tunnel is set; feeds rin's cloudflared connector tunnelId."
 }
 
 output "rin_session_tunnel_origin_hostname" {
   value       = one(module.rin_session_tunnel[*].origin_hostname)
-  description = "Cloudflare-proxied origin hostname the edge route targets for rin's session bridge. Null until enable_rin_session_tunnel is set."
+  description = "Cloudflare-proxied origin hostname the edge routes target on rin. Null until enable_rin_session_tunnel is set."
 }
 
 output "rin_session_connector_credentials_json" {

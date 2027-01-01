@@ -7,7 +7,7 @@ import {
   twoApplicationRegistry,
 } from "./fixtures.mjs";
 
-test("deploys any number of independent static apps without Cockpit-specific code", () => {
+test("deploys any number of independent static apps without app-specific code", () => {
   const plan = createSiteDeploymentPlan(
     edgeProductionConfiguration,
     twoApplicationRegistry(),
@@ -15,17 +15,20 @@ test("deploys any number of independent static apps without Cockpit-specific cod
   );
   assert.deepEqual(
     plan.applications.map((application) => application.applicationId),
-    ["cockpit", "shell"],
+    ["usage-dashboard", "shell"],
   );
   assert.deepEqual(plan.edgeConfiguration.services, [
-    { binding: "APP_COCKPIT", service: "lucaszanoni-cockpit" },
+    { binding: "APP_USAGE_DASHBOARD", service: "lucaszanoni-usage-dashboard" },
     { binding: "APP_SHELL", service: "lucaszanoni-shell" },
   ]);
   const updatedRoutes = JSON.parse(plan.edgeConfiguration.vars.EDGE_ROUTES);
   assert.equal(Object.hasOwn(updatedRoutes, "shell"), false);
   assert.equal(Object.hasOwn(updatedRoutes, "prefixes"), false);
   assert.deepEqual(updatedRoutes.workerServicePrefixes, [
-    { prefix: "/cockpit/", binding: "APP_COCKPIT" },
+    {
+      prefix: "/engineering/dotfiles/claude/usage/",
+      binding: "APP_USAGE_DASHBOARD",
+    },
     { prefix: "/", binding: "APP_SHELL" },
   ]);
 });
@@ -102,7 +105,7 @@ test("computes the edge router entirely from the repository without mutating its
 
 test("retirement removes the app service and declares Gone", () => {
   const retiredRegistry = appRegistry.map((application) =>
-    application.id === "cockpit"
+    application.id === "usage-dashboard"
       ? { ...application, status: "retired" }
       : application,
   );
@@ -113,7 +116,9 @@ test("retirement removes the app service and declares Gone", () => {
   );
   const routing = JSON.parse(plan.edgeConfiguration.vars.EDGE_ROUTES);
   assert.equal(plan.applications.length, 0);
-  assert.deepEqual(routing.retiredPrefixes, [{ prefix: "/cockpit/" }]);
+  assert.deepEqual(routing.retiredPrefixes, [
+    { prefix: "/engineering/dotfiles/claude/usage/" },
+  ]);
   assert.deepEqual(routing.workerServicePrefixes, []);
   assert.deepEqual(plan.edgeConfiguration.services, []);
 });

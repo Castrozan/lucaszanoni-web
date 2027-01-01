@@ -8,15 +8,13 @@ import {
 import { assertPrivateApplicationAccess } from "../../cloudflare/private-application-access.mjs";
 import { createEdgeProductionConfiguration } from "../../edge-router/edge-production-configuration.mjs";
 
-const stackRoutingApplicationIds = ["cockpit", "stack-launcher"];
+const stackRoutingApplicationIds = ["reports", "stack-launcher"];
 const stackRoutingRegistry = appRegistry
   .filter((application) => stackRoutingApplicationIds.includes(application.id))
   .map((application) => ({ ...application, capabilities: [] }));
 
 const edgeProductionConfiguration = createEdgeProductionConfiguration({
   dotcomCanonical: true,
-  kiraSessionTunnel: false,
-  rinSessionTunnel: false,
 });
 
 test("Stack retains its source, URL and owner-only audience behind a private Worker", () => {
@@ -67,7 +65,7 @@ test("Stack owns an isolated private asset service", () => {
   assert.equal(Object.hasOwn(plan.edgeConfiguration, "assets"), false);
   const actual = JSON.parse(plan.edgeConfiguration.vars.EDGE_ROUTES);
   assert.deepEqual(actual.workerServicePrefixes, [
-    { prefix: "/cockpit/", binding: "APP_COCKPIT" },
+    { prefix: "/engineering/dotfiles/reports/", binding: "APP_REPORTS" },
     { prefix: "/stack/", binding: "APP_STACK_LAUNCHER" },
   ]);
   assert.ok(
@@ -80,8 +78,8 @@ test("Stack owns an isolated private asset service", () => {
   assert.ok(
     plan.edgeConfiguration.services.some(
       (service) =>
-        service.binding === "APP_COCKPIT" &&
-        service.service === "lucaszanoni-cockpit",
+        service.binding === "APP_REPORTS" &&
+        service.service === "lucaszanoni-reports",
     ),
   );
   assert.throws(

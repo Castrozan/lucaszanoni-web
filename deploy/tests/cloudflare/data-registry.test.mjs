@@ -21,12 +21,11 @@ test("genuine ingestion is owned by the private-URL Worker service adapter", () 
   );
 });
 
-test("only the three owner-private data consumers declare snapshot-reader access", () => {
+test("only the two owner-private data consumers declare snapshot-reader access", () => {
   const readers = appRegistry.filter((application) =>
     application.capabilities?.includes("snapshot-data"),
   );
   assert.deepEqual(readers.map((application) => application.id).sort(), [
-    "cockpit",
     "reports",
     "usage-dashboard",
   ]);

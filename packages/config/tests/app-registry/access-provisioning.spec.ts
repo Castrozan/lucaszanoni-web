@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseAppRegistry } from "../../src/app-registry/parser";
 import { AppRegistryValidationError } from "../../src/app-registry/types";
-import { cockpitApp, terminalSessionApp, shellApp } from "./test-fixtures";
+import { stackLauncherApp, stackWakeApp, shellApp } from "./test-fixtures";
 
 describe("parseAppRegistry accessApplicationProvisioning", () => {
   const baseEntry = shellApp;
@@ -21,10 +21,10 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
   });
 
   it("accepts a child inheriting its access application from a private-environment dedicated parent", () => {
-    const parsed = parseAppRegistry([cockpitApp, terminalSessionApp]);
+    const parsed = parseAppRegistry([stackLauncherApp, stackWakeApp]);
     expect(parsed[1]?.accessApplicationProvisioning).toEqual({
       kind: "inherited-from-parent-path",
-      parentMountPath: "/cockpit/",
+      parentMountPath: "/stack/",
     });
   });
 
@@ -46,7 +46,7 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
           ...baseEntry,
           accessApplicationProvisioning: {
             kind: "inherited-from-parent-path",
-            parentMountPath: "cockpit",
+            parentMountPath: "stack",
           },
         },
       ]),
@@ -60,7 +60,7 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
           ...baseEntry,
           accessApplicationProvisioning: {
             kind: "inherited-from-parent-path",
-            parentMountPath: "/cockpit/",
+            parentMountPath: "/stack/",
             surprise: true,
           },
         },
@@ -72,10 +72,10 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
     expect(() =>
       parseAppRegistry([
         {
-          ...cockpitApp,
+          ...stackLauncherApp,
           accessApplicationProvisioning: {
             kind: "inherited-from-parent-path",
-            parentMountPath: "/cockpit/",
+            parentMountPath: "/stack/",
           },
         },
       ]),
@@ -83,7 +83,7 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
   });
 
   it("rejects an inheritance from a parent path with no app mounted there", () => {
-    expect(() => parseAppRegistry([terminalSessionApp])).toThrow(
+    expect(() => parseAppRegistry([stackWakeApp])).toThrow(
       /no app is mounted there/,
     );
   });
@@ -91,8 +91,8 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
   it("rejects an inheritance from a public parent that would leave it ungated", () => {
     expect(() =>
       parseAppRegistry([
-        { ...cockpitApp, accessModel: { environment: "public" } },
-        terminalSessionApp,
+        { ...stackLauncherApp, accessModel: { environment: "public" } },
+        stackWakeApp,
       ]),
     ).toThrow(/ungated/);
   });
@@ -105,13 +105,13 @@ describe("parseAppRegistry accessApplicationProvisioning", () => {
           accessModel: { environment: "private", audience: { kind: "owner" } },
         },
         {
-          ...cockpitApp,
+          ...stackLauncherApp,
           accessApplicationProvisioning: {
             kind: "inherited-from-parent-path",
             parentMountPath: "/",
           },
         },
-        terminalSessionApp,
+        stackWakeApp,
       ]),
     ).toThrow(/dedicated access application/);
   });

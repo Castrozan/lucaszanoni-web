@@ -11,14 +11,10 @@ describe("buildKeybindNavigationActions", () => {
       defaultBinding: "Leader g h",
       href: "/",
     });
-    expect(actionById["nav.cockpit"]).toMatchObject({
-      defaultBinding: "Leader g c",
-      href: "/cockpit/",
-      label: "Go to Cockpit",
-    });
-    expect(actionById["nav.workspace"]).toMatchObject({
-      defaultBinding: "Leader g w",
-      href: "/workspace/",
+    expect(actionById["nav.usage-dashboard"]).toMatchObject({
+      defaultBinding: "Leader g u",
+      href: "/engineering/dotfiles/claude/usage/",
+      label: "Go to Claude usage",
     });
   });
 });
