@@ -1,0 +1,1 @@
+{"does":"The words of every saved post read in English on the local site, wherever they show, also for posts saved later; the page reads the list again each time a clip opens. The owner cannot read the other languages.","paths":["apps/studio/dev/clips.ts","apps/studio/src/clips/clips.ts","apps/studio/src/clips/ClipPage.tsx","apps/studio/src/clips/FoundClips.tsx"]}

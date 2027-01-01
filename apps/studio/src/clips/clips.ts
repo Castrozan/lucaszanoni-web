@@ -14,7 +14,7 @@ export interface Clip {
 }
 
 const ROOT = `${import.meta.env.BASE_URL}__review/`;
-let asked: Promise<readonly Clip[]> | undefined;
+let known: readonly Clip[] | null = null;
 
 const plain = (html = "") =>
   new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
@@ -29,14 +29,16 @@ async function load(): Promise<readonly Clip[]> {
 }
 
 export function useClips() {
-  const [clips, setClips] = useState<readonly Clip[] | null>(null);
+  const [clips, setClips] = useState(known);
   const [failure, setFailure] = useState<string | null>(null);
   useEffect(() => {
-    asked ??= load();
-    asked.then(setClips, (error: Error) => {
-      asked = undefined;
-      setFailure(error.message);
-    });
+    load().then(
+      (found) => {
+        known = found;
+        setClips(found);
+      },
+      (error: Error) => setFailure(error.message),
+    );
   }, []);
   return { clips, failure };
 }
