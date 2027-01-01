@@ -114,7 +114,7 @@ test("external origins follow the registry, overridden by cockpit session tunnel
         for (const route of routes.filter((candidate) =>
           sessionPrefixes.includes(candidate.prefix),
         )) {
-          assert.equal(route.trusted, false);
+          assert.equal(route.trusted, true);
           assert.ok(
             route.originHost.endsWith(
               `-session-origin.${configuration.servingDomain}`,

@@ -147,7 +147,7 @@
       "originHost": "chise-session-origin.lucaszanoni.com",
       "pathRewrite": "preserve",
       "forwardedBasePath": "",
-      "trusted": false
+      "trusted": true
     }
   },
   {
@@ -172,7 +172,7 @@
       "originHost": "kira-session-origin.lucaszanoni.com",
       "pathRewrite": "preserve",
       "forwardedBasePath": "",
-      "trusted": false
+      "trusted": true
     }
   },
   {
@@ -197,7 +197,7 @@
       "originHost": "rin-session-origin.lucaszanoni.com",
       "pathRewrite": "preserve",
       "forwardedBasePath": "",
-      "trusted": false
+      "trusted": true
     }
   },
   {

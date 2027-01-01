@@ -18,7 +18,7 @@ export const terminalSessionApp: AppRegistryEntry = {
     originHost: "chise-session-origin.lucaszanoni.com",
     pathRewrite: "preserve",
     forwardedBasePath: "",
-    trusted: false,
+    trusted: true,
   },
 };
 
@@ -40,7 +40,7 @@ export const kiraSessionApp: AppRegistryEntry = {
     originHost: "kira-session-origin.lucaszanoni.com",
     pathRewrite: "preserve",
     forwardedBasePath: "",
-    trusted: false,
+    trusted: true,
   },
 };
 
@@ -62,6 +62,6 @@ export const rinSessionApp: AppRegistryEntry = {
     originHost: "rin-session-origin.lucaszanoni.com",
     pathRewrite: "preserve",
     forwardedBasePath: "",
-    trusted: false,
+    trusted: true,
   },
 };

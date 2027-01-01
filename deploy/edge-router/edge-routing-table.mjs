@@ -19,7 +19,7 @@ function cockpitSessionRoutes({ servingDomain, cockpitSessionTunnels }) {
       originHost: `${machineName}-session-origin.${servingDomain}`,
       pathRewrite: "strip-mount-path",
       forwardedBasePath: "/cockpit/",
-      trusted: false,
+      trusted: true,
     });
   return [
     externalHttpsRoute({
@@ -27,7 +27,7 @@ function cockpitSessionRoutes({ servingDomain, cockpitSessionTunnels }) {
       originHost: `chise-session-origin.${servingDomain}`,
       pathRewrite: "preserve",
       forwardedBasePath: "",
-      trusted: false,
+      trusted: true,
     }),
     ...Object.entries(cockpitSessionTunnels)
       .filter(([, enabled]) => enabled)
