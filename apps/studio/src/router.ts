@@ -31,6 +31,25 @@ function scrollThere(hash: string): void {
   else scrollTo({ top: 0, behavior });
 }
 
+interface Origin {
+  readonly name: string;
+  readonly href: string;
+  readonly steps: number;
+}
+
+export const cameFrom = (): Origin | null => history.state?.from ?? null;
+
+function originFor(link: HTMLAnchorElement): Origin | null {
+  const before = cameFrom();
+  if (link.dataset.step !== undefined)
+    return before && { ...before, steps: before.steps + 1 };
+  return {
+    name: document.title.split(" | ")[0]!,
+    href: location.href,
+    steps: 1,
+  };
+}
+
 function keepPlace(): void {
   history.replaceState({ ...history.state, y: scrollY }, "");
 }
@@ -50,8 +69,14 @@ function follow(event: MouseEvent): void {
   if (!link.pathname.startsWith(import.meta.env.BASE_URL)) return;
   if (/\.\w+$/.test(link.pathname)) return;
   event.preventDefault();
+  const back = cameFrom();
+  if (link.dataset.back !== undefined && back) {
+    history.go(-back.steps);
+    return;
+  }
   byClick = true;
-  if (link.href !== location.href) history.pushState(null, "", link.href);
+  if (link.href !== location.href)
+    history.pushState({ from: originFor(link) }, "", link.href);
   dispatchEvent(new Event(MOVED));
   requestAnimationFrame(() => scrollThere(link.hash));
 }

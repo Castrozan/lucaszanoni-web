@@ -42,7 +42,6 @@ export function NeedsYou({ board }: { readonly board: Board }) {
       {unjudged.length > 0 && (
         <Line href={to("liked")} verb="Watch" count={unjudged.length} />
       )}
-      <Line href={to("next")} verb="Pick next" />
       <div className="needs-films">
         {waiting.slice(0, SHOWN).map((draft) => (
           <a

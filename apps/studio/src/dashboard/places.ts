@@ -1,15 +1,12 @@
 import type { Film, Ranking } from "./board";
+import { slug } from "./slug";
 
 const BASE = import.meta.env.BASE_URL;
 
 export const BOARD = `${BASE}dashboard`;
 export const REVIEW = `${BASE}review`;
 
-export const slug = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+export { slug };
 
 export type Place =
   | "type"

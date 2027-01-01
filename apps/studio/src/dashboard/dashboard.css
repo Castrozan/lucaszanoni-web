@@ -29,7 +29,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-columns: minmax(0, 1fr) 14rem 20rem;
   grid-template-rows: minmax(0, 11fr) minmax(0, 17fr) minmax(0, 11fr);
   gap: var(--gap);
   padding: 0.25rem var(--edge) 1.25rem;
@@ -207,6 +207,53 @@
 .work-one[data-main] > .work-state {
   padding: 0.625rem 0.875rem;
   font-size: 1.25rem;
+}
+
+.board-next {
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.wall .next-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+}
+
+.next-all [data-icon="next"] {
+  color: var(--ls-color-accent);
+}
+
+.wall .next-one {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ls-color-surface-raised);
+}
+
+.next-one > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.next-one:hover > :is(img, video) {
+  filter: brightness(1.2);
+}
+
+.next-one > b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0.375rem 0.5rem;
+  background: var(--ls-color-background);
+  font-size: 1.125rem;
+  line-height: 1.1;
 }
 
 .board-needs {
@@ -503,6 +550,10 @@
 
   .work-one[data-main] {
     height: 16rem;
+  }
+
+  .wall .next-one {
+    height: 7rem;
   }
 
   .needs-films {

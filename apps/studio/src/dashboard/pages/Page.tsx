@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { cameFrom } from "../../router";
 import { Icon } from "../Icon";
 import { BOARD } from "../places";
 import "../../review/review.css";
@@ -22,11 +23,12 @@ export function Page({
   readonly children: ReactNode;
 }) {
   useTitle(title);
+  const back = cameFrom() ?? up;
   return (
     <main className="sheet">
-      <a className="sheet-up" href={up.href}>
+      <a className="sheet-up" href={back.href} data-back>
         <Icon name="back" />
-        {up.name}
+        {back.name}
       </a>
       <h1>{title}</h1>
       <div className="sheet-body">{children}</div>

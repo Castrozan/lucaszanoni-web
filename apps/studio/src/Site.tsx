@@ -3,6 +3,8 @@ import { BottomStatusBar } from "@platform/design-system/status-bar";
 import { ASSETS, LEAD, type Asset } from "./assets";
 import { Films } from "./Films";
 import { LearningPage } from "./learning/LearningPage";
+import { PicturePage } from "./library/PicturePage";
+import { PICTURES } from "./library/Pictures";
 import { useAddress } from "./router";
 
 const Local = import.meta.env.DEV ? lazy(() => import("./review/Local")) : null;
@@ -141,6 +143,13 @@ export function Site() {
     return (
       <Body title="How it’s going" here="learning">
         <LearningPage />
+      </Body>
+    );
+  const picture = PICTURES.find((one) => id === `pictures/${one.id}`);
+  if (picture)
+    return (
+      <Body title={picture.name} here="films">
+        <PicturePage picture={picture} />
       </Body>
     );
   const { asset, home, missing } = filmsAt(id);

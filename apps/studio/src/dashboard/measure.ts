@@ -20,10 +20,13 @@ export interface Trend {
 }
 
 export const unjudgedOf = (films: readonly Film[]) =>
-  films.filter((film) => film.verdicts.length === 0 && film.file);
+  films.filter(
+    (film) => !film.newer && film.verdicts.length === 0 && film.file,
+  );
 
 export const judged = (films: readonly Film[]): Heard[] =>
   films
+    .filter((film) => !film.newer)
     .flatMap(({ title, verdicts }) => {
       const last = verdicts.at(-1);
       return last ? [{ ...last, title }] : [];
@@ -32,6 +35,7 @@ export const judged = (films: readonly Film[]): Heard[] =>
 
 export const madeIn = (films: readonly Film[]): Made[] =>
   films
+    .filter((film) => !film.newer)
     .flatMap(({ title, brief, draft, verdicts }) => {
       if (!brief || !draft) return [];
       const good = verdicts.find((said) => said.word === "good");
@@ -75,3 +79,11 @@ export const liking = (heard: readonly Heard[]) => trend(heard, goodShare);
 
 export const speed = (made: readonly Made[]) =>
   trend(made, (some) => Math.round(median(some.map((one) => one.minutes))));
+
+export const nextToJudge = (
+  films: readonly Film[],
+  after: Film,
+): Film | undefined => {
+  const at = films.indexOf(after);
+  return unjudgedOf([...films.slice(at + 1), ...films.slice(0, at)])[0];
+};

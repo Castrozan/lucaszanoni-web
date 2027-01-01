@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { useSpokenWords } from "../../review/spoken";
+import { useWriting } from "../../review/useWriting";
+import { Words } from "../../review/Words";
 import type { Choice } from "../board";
 import { choose, type Given } from "../choose";
 import { Icon } from "../Icon";
 import { clock } from "../time";
-
-const unsent = new Map<string, string>();
 
 function Spoken({ add }: { readonly add: (words: string) => void }) {
   useSpokenWords(add);
@@ -42,56 +42,74 @@ export function Say({
   spoken = true,
 }: {
   readonly label: string;
-  readonly given: Given;
+  readonly given: Pick<Given, "about" | "name" | "session"> & {
+    readonly kind: "words" | "answer";
+  };
   readonly choices: readonly Choice[];
   readonly spoken?: boolean;
 }) {
-  const key = `${given.kind}/${given.about}/${given.name}`;
-  const [words, setWords] = useState(unsent.get(key) ?? "");
-  const { busy, failure, send } = useSending();
-  const write = (next: string) => {
-    unsent.set(key, next);
-    setWords(next);
-  };
-  const before = choices.filter(
+  const mine = choices.filter(
     (one) =>
       one.kind === given.kind &&
       one.about === given.about &&
       one.name === given.name,
   );
+  const before = mine.filter((one) => !one.open);
+  const { now, state, failure, change, add } = useWriting(
+    `${given.kind}/${given.about}/${given.name}`,
+    {
+      ...given,
+      page: location.pathname,
+      words: mine.find((one) => one.open)?.words ?? "",
+    },
+  );
   return (
-    <form
-      className="sheet-say"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        if (words.trim() && (await send({ ...given, words: words.trim() })))
-          write("");
-      }}
-    >
-      {spoken && (
-        <Spoken
-          add={(more) => write(`${unsent.get(key) ?? ""} ${more}`.trim())}
-        />
-      )}
-      <label>
-        <b>{label}</b>
-        <textarea
-          rows={3}
-          value={words}
-          placeholder="Dictate or type"
-          onChange={(event) => write(event.target.value)}
-        />
-      </label>
-      <button type="submit" disabled={busy || !words.trim()}>
-        {busy ? "Sending" : "Send"}
-      </button>
-      {failure && <p role="alert">{failure}</p>}
+    <section className="sheet-say">
+      {spoken && <Spoken add={add} />}
+      <h2>{label}</h2>
+      <Words
+        label={label}
+        words={now.words}
+        state={state}
+        failure={failure}
+        change={(words) => change({ words }, "pause")}
+      />
       {before.slice(-3).map((one) => (
         <p key={one.time} className="sheet-say-before">
           <Icon name="check" /> {clock(one.time)} {one.words}
         </p>
       ))}
-    </form>
+    </section>
+  );
+}
+
+export function Press({
+  label,
+  given,
+  done = null,
+  quiet = false,
+}: {
+  readonly label: string;
+  readonly given: Given;
+  readonly done?: string | null;
+  readonly quiet?: boolean;
+}) {
+  const { busy, failure, send } = useSending();
+  return (
+    <>
+      <button
+        type="button"
+        className="sheet-choose"
+        data-quiet={quiet || undefined}
+        aria-pressed={quiet ? undefined : done !== null}
+        disabled={busy || done !== null}
+        onClick={() => void send(given)}
+      >
+        {done && <Icon name="check" />}
+        {done ?? (busy ? "Sending" : label)}
+      </button>
+      {failure && <p role="alert">{failure}</p>}
+    </>
   );
 }
 
@@ -104,7 +122,6 @@ export function Choose({
   readonly given: Given & { readonly choice: string };
   readonly choices: readonly Choice[];
 }) {
-  const { busy, failure, send } = useSending();
   const last = choices.findLast(
     (one) =>
       one.kind === given.kind &&
@@ -113,18 +130,10 @@ export function Choose({
   const chosen =
     last?.about === given.about && last.choice === given.choice ? last : null;
   return (
-    <>
-      <button
-        type="button"
-        className="sheet-choose"
-        aria-pressed={chosen !== null}
-        disabled={busy || chosen !== null}
-        onClick={() => void send(given)}
-      >
-        {chosen && <Icon name="check" />}
-        {chosen ? `Chosen ${clock(chosen.time)}` : busy ? "Sending" : label}
-      </button>
-      {failure && <p role="alert">{failure}</p>}
-    </>
+    <Press
+      label={label}
+      given={given}
+      done={chosen && `Chosen ${clock(chosen.time)}`}
+    />
   );
 }

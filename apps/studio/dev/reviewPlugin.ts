@@ -5,14 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { clipShelf } from "./clips";
-import {
-  readJson,
-  Refusal,
-  refuseForeign,
-  sendJson,
-  sendMedia,
-  statusOf,
-} from "./http";
+import { openVerdicts, type OpenVerdict } from "./dashboard/open";
+import { Refusal, refuseForeign, sendJson, sendMedia, statusOf } from "./http";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DRAFTS = resolve(HERE, "../../../packages/film-assets");
@@ -89,7 +83,20 @@ function readLines<T>(file: string): T[] {
     .map((line) => JSON.parse(line));
 }
 
-export const readVerdicts = () => readLines<Verdict>(VERDICTS);
+const recorded = () => readLines<Verdict>(VERDICTS);
+
+export const readVerdicts = (): Verdict[] => [
+  ...recorded(),
+  ...openVerdicts("draft").map((open) => ({
+    title: open.title,
+    version: open.version,
+    verdict: open.word,
+    note: open.words,
+    time: open.seconds,
+    date: open.changed,
+    source: open.source,
+  })),
+];
 
 function spokenOn({ title, versions }: About): Verdict[] {
   return readLines<Spoken>(SPOKEN)
@@ -143,46 +150,29 @@ export function listDrafts(base: string) {
     }));
 }
 
-function checkVerdict(given: Record<string, unknown>) {
-  if (typeof given.draft !== "string" || !DRAFT_ID.test(given.draft))
-    throw new Refusal(400, "no such draft");
-  if (given.verdict !== "good" && given.verdict !== "bad")
-    throw new Refusal(400, "verdict is good or bad");
-  if (typeof given.note !== "string")
-    throw new Refusal(400, "note is a string");
-  if (typeof given.time !== "number" || !(given.time >= 0))
-    throw new Refusal(400, "time is seconds into the film");
-  return {
-    draft: given.draft,
-    verdict: given.verdict,
-    note: given.note,
-    time: given.time,
-    version: given.version,
-  };
-}
-
-async function recordVerdict(request: IncomingMessage): Promise<Verdict> {
-  const given = checkVerdict(await readJson(request));
-  const about = readAbout(given.draft);
-  const version = about.versions.find((one) => one.n === given.version);
-  if (!version) throw new Refusal(400, "no such version");
-  const verdict: Verdict = {
-    title: about.title,
-    version: version.n,
-    verdict: given.verdict,
-    note: given.note.trim(),
-    time: Math.round(given.time * 1000) / 1000,
+export const recordVerdict = ({
+  title,
+  version,
+  source,
+  word,
+  words,
+  seconds,
+}: Omit<OpenVerdict, "word"> & { readonly word: "good" | "bad" }) =>
+  writeOnce({
+    title,
+    version,
+    verdict: word,
+    note: words,
+    time: Math.round(seconds * 1000) / 1000,
     date: new Date().toISOString(),
-    source: version.source,
-  };
-  return writeOnce(verdict);
-}
+    source,
+  });
 
 let writing: Promise<unknown> = Promise.resolve();
 
 function writeOnce(verdict: Verdict): Promise<Verdict> {
   const done = writing.then(async () => {
-    const last = readVerdicts()
+    const last = recorded()
       .filter(
         (one) => one.title === verdict.title && one.version === verdict.version,
       )
@@ -208,8 +198,6 @@ async function answer(
   const media = /^media\/([^/]+)\/([^/]+)$/.exec(route);
   if (request.method === "GET" && route === "drafts")
     return sendJson(response, 200, listDrafts(base));
-  if (request.method === "POST" && route === "verdict")
-    return sendJson(response, 200, await recordVerdict(request));
   if (request.method === "GET" && route === "clips")
     return sendJson(response, 200, CLIPS.list());
   if (request.method === "GET" && (route === "film" || route === "poster")) {

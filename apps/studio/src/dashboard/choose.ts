@@ -16,6 +16,3 @@ export type Given = Pick<Choice, "kind" | "about" | "name"> &
 
 export const choose = (given: Given) =>
   post("choose", { ...given, page: location.pathname });
-
-export const judge = (title: string, word: "good" | "bad", words: string) =>
-  post("judge", { title, word, words });

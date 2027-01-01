@@ -1,6 +1,9 @@
 import { lazy } from "react";
 import { ClipPage } from "../clips/ClipPage";
+import { sendUnsent } from "./outbox";
 import { ReviewPage } from "./ReviewPage";
+
+sendUnsent();
 
 const DashboardPage = lazy(() =>
   import("../dashboard/DashboardPage").then((page) => ({

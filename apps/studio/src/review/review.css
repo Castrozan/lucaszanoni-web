@@ -139,28 +139,36 @@ a[aria-current="true"] > .said {
   stroke-width: 3;
 }
 
-.judge-note {
+.words {
   display: grid;
-  gap: 0.6rem;
-  justify-items: start;
+  gap: 0.4rem;
   margin-top: 0.7rem;
 }
 
-.judge-note textarea {
+.words textarea {
   display: block;
   width: 100%;
+  min-height: 7.5rem;
+  max-height: 45vh;
+  field-sizing: content;
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--ls-color-border);
   background: var(--ls-color-surface);
   resize: vertical;
 }
 
-.judge-note textarea::placeholder {
+.words textarea::placeholder {
   color: var(--ls-color-text-muted);
   opacity: 1;
 }
 
-.judge-failure {
+.words p {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--ls-color-status-positive);
+}
+
+.words[data-state="saving"] p {
   color: var(--ls-color-status-negative);
 }
 

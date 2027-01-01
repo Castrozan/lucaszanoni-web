@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { LIBRARY } from "../reviewPlugin";
-import type { OpenSession } from "../../src/dashboard/board";
+import type { OpenSession, Planned } from "../../src/dashboard/board";
 import { forgetPictures, newestPicture, type Picture } from "./pictures";
 import { briefOf, lastWordsIn, transcriptOf } from "./transcripts";
 
@@ -123,11 +123,12 @@ export const pictureOf = (session: string) => pictures.get(session) ?? null;
 export function readSessions(
   base: string,
   drafts: readonly ShownDraft[],
+  plan: readonly Planned[],
   changed: () => void,
 ): OpenSession[] {
   const roots = new Set<string>();
   pictures.clear();
-  const open = registered().map((one): OpenSession => {
+  const all = registered().map((one) => {
     const transcript =
       transcriptOf(LIBRARY, one.sessionId) ??
       transcriptOf(one.cwd, one.sessionId);
@@ -136,13 +137,28 @@ export function readSessions(
       /\/(?:sessions|handoffs)\/([^/]+)\//.exec(brief ?? "")?.[1] ??
       one.name ??
       one.sessionId.slice(0, 8);
-    const root = join(LIBRARY, "sessions", folder);
-    const hasRoot = brief?.startsWith(`${root}/`) ?? false;
-    const mine = draftsOf(one.sessionId, root, drafts);
+    return { one, transcript, brief, folder };
+  });
+  const open = all.map(({ one, transcript, brief, folder }): OpenSession => {
+    const shared = join(LIBRARY, "sessions", folder);
+    const hasRoot = brief?.startsWith(`${shared}/`) ?? false;
+    const own = brief && hasRoot ? dirname(brief) : shared;
+    const alone = all.filter((other) => other.folder === folder).length === 1;
+    const mine = draftsOf(one.sessionId, alone ? shared : own, drafts);
     const draft = mine.toSorted((a, b) => b.made - a.made)[0];
     const looks = hasRoot && !draft;
-    if (looks) roots.add(root);
-    const picture = looks ? newestPicture(root, changed) : null;
+    const newestIn = (root: string) => {
+      roots.add(root);
+      return newestPicture(root, changed);
+    };
+    const made = looks ? newestIn(own) : null;
+    const planned = made
+      ? undefined
+      : plan.find(
+          (row) => row.picture && brief === join(LIBRARY, row.brief ?? ""),
+        )?.picture;
+    const picture =
+      made ?? (looks && !planned && alone ? newestIn(shared) : null);
     if (picture) pictures.set(one.sessionId, picture);
     return {
       id: one.sessionId,
@@ -165,12 +181,19 @@ export function readSessions(
             file: draft.source.replace(`${LIBRARY}/`, ""),
             time: draft.made,
           }
-        : picture && {
-            url: `${base}__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
-            film: picture.film,
-            file: picture.file.slice(LIBRARY.length + 1),
-            time: picture.time,
-          },
+        : planned
+          ? {
+              url: `${base}__dashboard/film?file=${encodeURIComponent(planned)}`,
+              film: planned.endsWith(".mp4"),
+              file: planned,
+              time: 0,
+            }
+          : picture && {
+              url: `${base}__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
+              film: picture.film,
+              file: picture.file.slice(LIBRARY.length + 1),
+              time: picture.time,
+            },
     };
   });
   forgetPictures(roots);

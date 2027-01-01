@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIBRARY, readVerdicts } from "../reviewPlugin";
+import { readChoices } from "./choices";
+import { openVerdicts } from "./open";
 import type {
   Best,
   Credits,
@@ -17,6 +19,8 @@ import type {
 } from "../../src/dashboard/board";
 
 const BUTTON = "sessions/showcase/verdicts.jsonl";
+const SAID = "sessions/dashboard/said.jsonl";
+const BESIDE = 600_000;
 const LESSONS = 4;
 const BEST = 6;
 
@@ -87,12 +91,28 @@ function pressed(title: string): Said[] {
 const isSame = (a: Said, b: Said) =>
   a.from === b.from && Math.abs(Date.parse(a.time) - Date.parse(b.time)) < 1000;
 
+const wordsBeside = (film: Film, one: Said): string =>
+  readChoices()
+    .filter(
+      ({ kind, about, name, time }) =>
+        kind === "words" &&
+        about.startsWith("film/") &&
+        name === film.title &&
+        Math.abs(Date.parse(time) - Date.parse(one.time)) < BESIDE,
+    )
+    .map(({ words }) => words)
+    .join(" ");
+
 function withVerdicts(film: Film, spoken: readonly Spoken[]): Film {
   const later = [
     ...spoken.filter((one) => one.title === film.title),
     ...pressed(film.title),
   ].filter((one) => !film.verdicts.some((known) => isSame(known, one)));
-  return { ...film, verdicts: [...film.verdicts, ...later].sort(byTime) };
+  const verdicts = [...film.verdicts, ...later].sort(byTime);
+  const last = verdicts.at(-1);
+  if (last && !last.words)
+    verdicts.splice(-1, 1, { ...last, words: wordsBeside(film, last) });
+  return { ...film, verdicts };
 }
 
 function filmOf(versions: readonly Draft[]): Film {
@@ -106,6 +126,7 @@ function filmOf(versions: readonly Draft[]): Film {
     session: first.session,
     private: true,
     review: null,
+    newer: null,
     brief: first.brief,
     briefFrom: first.briefFrom,
     draft: first.made,
@@ -118,14 +139,30 @@ function filmOf(versions: readonly Draft[]): Film {
 }
 
 export function readFilms(): Film[] {
-  const past = jsonOf<Film[]>("sessions/dashboard/films-made.json");
-  const known = new Set(past.map((film) => film.title));
+  const made = jsonOf<(Film & { readonly replaced_by?: string })[]>(
+    "sessions/dashboard/films-made.json",
+  );
+  const known = new Set(made.map((film) => film.title));
+  const past = made.map(({ replaced_by: newer = null, ...film }) => {
+    if (newer && !known.has(newer))
+      throw new Error(`${film.title} is replaced by an unknown film, ${newer}`);
+    return { ...film, newer };
+  });
   const fresh = new Map<string, Draft[]>();
   for (const draft of linesOf<Draft>("sessions/showcase/drafts.jsonl")) {
     if (known.has(draft.title) || draft.type === "none") continue;
     fresh.set(draft.title, [...(fresh.get(draft.title) ?? []), draft]);
   }
-  const spoken = linesOf<Spoken>("sessions/dashboard/said.jsonl");
+  const spoken = [
+    ...linesOf<Spoken>(SAID),
+    ...openVerdicts("film").map(({ title, word, words, changed }) => ({
+      title,
+      word,
+      words,
+      time: changed,
+      from: SAID,
+    })),
+  ];
   return [...past, ...[...fresh.values()].map(filmOf)].map((film) =>
     withVerdicts(film, spoken),
   );
@@ -148,7 +185,7 @@ function levelOf(films: readonly Film[]): Level["level"] {
 export function readLevels(films: readonly Film[]): Level[] {
   return jsonOf<Kind[]>("types.json")
     .map(({ id, name }) => {
-      const ours = films.filter((film) => film.type === id);
+      const ours = films.filter((film) => film.type === id && !film.newer);
       return { id, name, level: levelOf(ours), films: ours };
     })
     .sort((a, b) => b.level - a.level);
@@ -176,7 +213,10 @@ function taughtBy(session: string | null): string | null {
 
 export function readLessons(films: readonly Film[]): Lesson[] {
   return films
-    .filter((film) => lastWord(film) && lastWord(film)!.word !== "good")
+    .filter(
+      (film) =>
+        !film.newer && lastWord(film) && lastWord(film)!.word !== "good",
+    )
     .sort((a, b) => byTime(lastWord(b)!, lastWord(a)!))
     .slice(0, LESSONS)
     .map((film) => ({

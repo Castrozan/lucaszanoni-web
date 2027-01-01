@@ -3,7 +3,9 @@ import { returnToPlace } from "../router";
 import { Bars } from "./Bars";
 import type { Board } from "./board";
 import { NeedsYou } from "./NeedsYou";
-import { AnswerPage, NextPage } from "./pages/ChoicePages";
+import { Next } from "./Next";
+import { AnswerPage } from "./pages/ChoicePages";
+import { NextPage, PlannedPage } from "./pages/NextPages";
 import { FilmPage } from "./pages/FilmPage";
 import { Missing } from "./pages/Missing";
 import {
@@ -29,6 +31,7 @@ function Wall({ board }: { readonly board: Board }) {
     <main className="wall">
       <Bars levels={board.levels} />
       <Work sessions={board.sessions} focus={board.focus} now={now} />
+      <Next board={board} />
       <NeedsYou board={board} />
       <Tiles board={board} />
     </main>
@@ -48,7 +51,8 @@ const PAGES: Record<
   session: (board, id) => <SessionPage board={board} id={id} />,
   film: (board, id) => <FilmPage board={board} id={id} />,
   model: (board, id) => <ModelPage board={board} id={id} />,
-  next: (board) => <NextPage board={board} />,
+  next: (board, id) =>
+    id ? <PlannedPage board={board} id={id} /> : <NextPage board={board} />,
   answer: (board) => <AnswerPage board={board} />,
   liked: (board) => <LikedPage board={board} />,
   speed: (board) => <SpeedPage board={board} />,

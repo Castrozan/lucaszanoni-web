@@ -20,7 +20,9 @@ import {
   readRanking,
   readWays,
 } from "./dashboard/films";
-import { readChoices, recordChoice, recordVerdict } from "./dashboard/choices";
+import { readChoices, recordChoice } from "./dashboard/choices";
+import { keepWriting, startWriting } from "./dashboard/writing";
+import { isQueued, readQueue } from "./dashboard/queue";
 import { forgetPictures } from "./dashboard/pictures";
 import { pictureOf, readSessions, REGISTRY } from "./dashboard/sessions";
 import { quoted } from "./dashboard/transcripts";
@@ -53,6 +55,7 @@ function readBoard(base: string, changed: () => void): Board {
     const last = draft.versions.at(-1);
     return last ? [{ draft, last }] : [];
   });
+  const queue = part("Plan", readQueue, { films: [], system: [] });
   const makers = part("Makers", makersOfDrafts, new Map<string, string>());
   const reviews = new Map(drafts.map(({ draft }) => [draft.title, draft.id]));
   const films = part<Film[] | null>(
@@ -81,6 +84,7 @@ function readBoard(base: string, changed: () => void): Board {
             made: Date.parse(last.made),
             judged: last.verdict !== null,
           })),
+          [...queue.films, ...queue.system],
           changed,
         ),
       [],
@@ -103,6 +107,7 @@ function readBoard(base: string, changed: () => void): Board {
     subscriptions: options.flatMap((one) => one.subscriptions),
     ranking: part("Ranking", readRanking, []),
     choices: part("Choices", readChoices, []),
+    queue,
     ways: part("Ways forward", () => readWays(levels), []),
     broken,
   };
@@ -180,6 +185,7 @@ export function dashboardPlugin(): Plugin {
     },
     configureServer(server) {
       const prefix = `${base}__dashboard/`;
+      startWriting(() => readBoard(base, () => undefined).sessions);
       server.middlewares.use(async (request, response, next) => {
         const host = `localhost:${server.config.server.port}`;
         const url = new URL(request.originalUrl ?? "/", `http://${host}`);
@@ -189,18 +195,14 @@ export function dashboardPlugin(): Plugin {
           refuseForeign(request, host);
           const route = url.pathname.slice(prefix.length);
           if (request.method === "POST") {
+            if (route === "write")
+              return sendJson(response, 200, await keepWriting(request, base));
             const { sessions } = readBoard(base, () => undefined);
             if (route === "choose")
               return sendJson(
                 response,
                 200,
                 await recordChoice(request, sessions),
-              );
-            if (route === "judge")
-              return sendJson(
-                response,
-                200,
-                await recordVerdict(request, sessions),
               );
           }
           if (request.method !== "GET") throw new Refusal(405, "only GET");
@@ -216,9 +218,15 @@ export function dashboardPlugin(): Plugin {
             );
           }
           if (route === "film") {
-            if (!isFilm(asked("file")) && !isClip(asked("file")))
+            const file = asked("file");
+            if (!isFilm(file) && !isClip(file) && !isQueued(file))
               throw new Refusal(404, "no such film");
-            return sendMedia(request, response, join(LIBRARY, asked("file")));
+            return sendMedia(
+              request,
+              response,
+              join(LIBRARY, file),
+              TYPES[extname(file).toLowerCase()],
+            );
           }
           if (route === "source") {
             if (!SOURCE.test(asked("file")))

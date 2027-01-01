@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { WRITTEN } from "./outbox";
 
 export type Word = "good" | "bad";
 export type Heard = Word | "mixed";
@@ -27,30 +28,12 @@ export interface Draft {
 }
 
 const ROOT = `${import.meta.env.BASE_URL}__review/`;
-const JUDGED = "studio-judged";
 const LOOK_AGAIN = 15000;
 
 export async function checked(response: Response): Promise<Response> {
   if (response.ok) return response;
   const { error } = await response.json();
   throw new Error(error);
-}
-
-export async function sendVerdict(body: {
-  readonly draft: string;
-  readonly version: number;
-  readonly verdict: Word;
-  readonly note: string;
-  readonly time: number;
-}): Promise<void> {
-  await checked(
-    await fetch(`${ROOT}verdict`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  );
-  dispatchEvent(new Event(JUDGED));
 }
 
 export const newest = (draft: Draft) => draft.versions.at(-1);
@@ -78,12 +61,12 @@ export function useDrafts() {
     void refresh();
     const timer = setInterval(refresh, LOOK_AGAIN);
     addEventListener("focus", refresh);
-    addEventListener(JUDGED, refresh);
+    addEventListener(WRITTEN, refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       clearInterval(timer);
       removeEventListener("focus", refresh);
-      removeEventListener(JUDGED, refresh);
+      removeEventListener(WRITTEN, refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [refresh]);

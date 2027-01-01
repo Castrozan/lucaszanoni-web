@@ -150,11 +150,12 @@ function Found({
 }
 
 export function Library({ onStage }: { readonly onStage: string | null }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState<string>(history.state?.query ?? "");
   const top = useRef<HTMLDivElement>(null);
   const change = (value: string) => {
     if (!query.trim() && value.trim()) top.current?.scrollIntoView();
     setQuery(value);
+    history.replaceState({ ...history.state, query: value }, "");
   };
   return (
     <div className="library" ref={top}>
@@ -169,7 +170,7 @@ export function Library({ onStage }: { readonly onStage: string | null }) {
         <Find value={query} onChange={change} />
       </div>
       {query.trim() ? (
-        <Found query={query} onClear={() => setQuery("")} />
+        <Found query={query} onClear={() => change("")} />
       ) : (
         <Everything films={FILMS.filter((one) => one.id !== onStage)} />
       )}
