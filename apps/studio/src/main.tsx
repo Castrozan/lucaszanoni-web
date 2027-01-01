@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@platform/design-system";
 import { AppStatusBar } from "@platform/design-system/status-bar";
@@ -13,6 +13,10 @@ import { ReferencesPage } from "./ReferencesPage";
 import { StandingPage } from "./StandingPage";
 import "./globals.css";
 
+const ReviewPage = import.meta.env.DEV
+  ? lazy(() => import("./review/ReviewPage"))
+  : () => null;
+
 const id = location.pathname
   .slice(import.meta.env.BASE_URL.length)
   .replace(/\/$/, "");
@@ -23,6 +27,7 @@ const title =
     references: "References",
     pictures: "Pictures",
     standing: "Where video creation stands",
+    ...(import.meta.env.DEV && { review: "Review" }),
   }[id];
 if (title) document.title = `${title} | Studio`;
 
@@ -31,6 +36,12 @@ function pageFor(name: string) {
   if (name === "references") return <ReferencesPage />;
   if (name === "standing") return <StandingPage />;
   if (name === "pictures") return <PicturesPage />;
+  if (import.meta.env.DEV && name === "review")
+    return (
+      <Suspense>
+        <ReviewPage />
+      </Suspense>
+    );
   return <Gallery missing={name !== "" && name !== "index.html"} />;
 }
 

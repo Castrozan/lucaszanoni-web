@@ -135,6 +135,13 @@ export function Gallery({ missing }: { readonly missing: boolean }) {
           title="References"
           line={`${POST_COUNT} posts and ${STYLE_COUNT} style demos by other people, with their names on them.`}
         />
+        {import.meta.env.DEV && (
+          <Door
+            to="review"
+            title="Review"
+            line="Unfinished films on this Mac, waiting for a verdict."
+          />
+        )}
         <Door
           to="pictures"
           title="Pictures"

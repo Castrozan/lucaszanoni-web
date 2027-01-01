@@ -25,7 +25,10 @@ export interface Asset extends About {
 
 const HOME = "../../../packages/film-assets/";
 const abouts = import.meta.glob<About>(
-  "../../../packages/film-assets/*/about.json",
+  [
+    "../../../packages/film-assets/*/about.json",
+    "!../../../packages/film-assets/draft-*/about.json",
+  ],
   { eager: true, import: "default" },
 );
 const posters = import.meta.glob<string>(
