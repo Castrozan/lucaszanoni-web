@@ -1,5 +1,5 @@
 {
-  "updated": "31 December 2026",
+  "updated": "1 January 2027",
   "intro": "Films drawn by code work, and so do real clips made again. Anime works when a paid video model paints it. Anime drawn for free, on my own machine, has worked once.",
   "works": [
     {
@@ -95,13 +95,18 @@
     {
       "what": "Realistic people made by code",
       "why": "Only a paid video model has looked real"
+    },
+    {
+      "what": "Sound effects made by a model",
+      "why": "One of eight passed. Of eight real recordings, five did"
     }
   ],
   "lessons": [
     "Use whole new drawings, each one held, with few in between.",
     "Measure the clip first: framing, action and timing, in numbers.",
     "Judge one moving shot before making the rest.",
-    "Good measurements do not mean it looks like anime."
+    "Good measurements do not mean it looks like anime.",
+    "For sound, start from a real recording."
   ],
-  "next": "Next: one anime shot where every pose is a new drawing."
+  "next": "Next: an anime fight, with every sound effect a real recording."
 }
