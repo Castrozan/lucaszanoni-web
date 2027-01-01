@@ -124,7 +124,12 @@ export function Gallery({ missing }: { readonly missing: boolean }) {
           ))}
         </div>
       </Shelf>
-      <div className="grid gap-4 sm:grid-cols-2 md:gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <Door
+          to="standing"
+          title="Where it stands"
+          line="What works, what does not yet, and what I learned."
+        />
         <Door
           to="references"
           title="References"

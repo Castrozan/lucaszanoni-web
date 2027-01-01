@@ -10,6 +10,7 @@ import { AssetPage } from "./AssetPage";
 import { Gallery } from "./Gallery";
 import { PicturesPage } from "./PicturesPage";
 import { ReferencesPage } from "./ReferencesPage";
+import { StandingPage } from "./StandingPage";
 import "./globals.css";
 
 const id = location.pathname
@@ -17,12 +18,18 @@ const id = location.pathname
   .replace(/\/$/, "");
 const asset = ASSETS.find((one) => one.id === id);
 const title =
-  asset?.title ?? { references: "References", pictures: "Pictures" }[id];
+  asset?.title ??
+  {
+    references: "References",
+    pictures: "Pictures",
+    standing: "Where video creation stands",
+  }[id];
 if (title) document.title = `${title} | Studio`;
 
 function pageFor(name: string) {
   if (asset) return <AssetPage asset={asset} />;
   if (name === "references") return <ReferencesPage />;
+  if (name === "standing") return <StandingPage />;
   if (name === "pictures") return <PicturesPage />;
   return <Gallery missing={name !== "" && name !== "index.html"} />;
 }

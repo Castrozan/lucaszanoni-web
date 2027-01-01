@@ -1,0 +1,107 @@
+{
+  "updated": "31 December 2026",
+  "intro": "Films drawn by code work, and so do real clips made again. Anime works when a paid video model paints it. Anime drawn for free, on my own machine, has worked once.",
+  "works": [
+    {
+      "kind": "Narrated explainers",
+      "film": "new-year",
+      "how": "Drawings by code, with a generated voice",
+      "cost": "Voice only"
+    },
+    {
+      "kind": "Graphic and text films",
+      "film": "out-of-register",
+      "how": "A two-ink print look, drawn by code",
+      "cost": "Voice only"
+    },
+    {
+      "kind": "Nature",
+      "film": "dawn-lake",
+      "how": "Every tree and ripple is code",
+      "cost": "Free"
+    },
+    {
+      "kind": "Realistic places",
+      "film": "last-bowl",
+      "how": "Built in Blender by code",
+      "cost": "Free"
+    },
+    {
+      "kind": "Old camcorder",
+      "film": "rollover",
+      "how": "three.js, with the wear of old tape",
+      "cost": "Free"
+    },
+    {
+      "kind": "3D characters",
+      "film": "firefly-keeper",
+      "how": "Built and moved in Blender by code",
+      "cost": "Free"
+    },
+    {
+      "kind": "Dances",
+      "film": "dance",
+      "how": "Steps read from an ordinary clip",
+      "cost": "Free"
+    },
+    {
+      "kind": "A clip with a new lead",
+      "film": "beat-edit-astolfo",
+      "how": "Rebuilt shot by shot in three.js",
+      "cost": "Free"
+    },
+    {
+      "kind": "Anime, generated",
+      "film": "one-string-out",
+      "how": "One Kling generation from a full storyboard",
+      "cost": "Paid"
+    },
+    {
+      "kind": "Realistic people, generated",
+      "film": "bakery",
+      "how": "One Seedance generation from words",
+      "cost": "Paid"
+    },
+    {
+      "kind": "Anime, drawn for free",
+      "film": "elevator",
+      "how": "Drawings by a local model, moved by code. Good, but slow to make",
+      "cost": "Free"
+    }
+  ],
+  "fails": [
+    {
+      "what": "Bending one drawing into new poses",
+      "why": "It looks stretched, never like anime"
+    },
+    {
+      "what": "An anime figure written in code",
+      "why": "With 60 new drawings a second, she moved like a puppet"
+    },
+    {
+      "what": "Anime fights drawn only by code",
+      "why": "They do not look like anime",
+      "film": "heron"
+    },
+    {
+      "what": "An ink sneeze",
+      "why": "It moves, but cloth, hand and face lack small movements",
+      "film": "ink-sneeze"
+    },
+    {
+      "what": "Still pictures with a moving camera",
+      "why": "That is not animation"
+    },
+    {
+      "what": "Realistic people made by code",
+      "why": "Only a paid video model has looked real"
+    }
+  ],
+  "lessons": [
+    "Use whole new drawings, each one held, with few in between.",
+    "Measure the clip first: framing, action and timing, in numbers.",
+    "Judge one moving shot before making the rest.",
+    "Good measurements do not mean it looks like anime."
+  ],
+  "next": "Next: one anime shot where every pose is a new drawing."
+}
