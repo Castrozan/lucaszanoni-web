@@ -10,5 +10,16 @@
       "what": "Everything",
       "who": "Lucas Zanoni, with Claude"
     }
+  ],
+  "learned": "A second action for the same hare took 15 minutes, because it is written as data and then drawn.",
+  "stages": [
+    {
+      "name": "Draft",
+      "picture": "draft.jpg"
+    },
+    {
+      "name": "Final",
+      "picture": "final.jpg"
+    }
   ]
 }

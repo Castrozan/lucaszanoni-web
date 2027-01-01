@@ -10,5 +10,20 @@
       "what": "Everything",
       "who": "Lucas Zanoni, with Claude"
     }
+  ],
+  "learned": "The worn tape look carries this film. It took 86 minutes from start to finished film, 29 of them drawing.",
+  "stages": [
+    {
+      "name": "Plain 3D",
+      "picture": "plain.jpg"
+    },
+    {
+      "name": "Camera finish",
+      "picture": "finish.jpg"
+    },
+    {
+      "name": "Tape look",
+      "picture": "tape.jpg"
+    }
   ]
 }

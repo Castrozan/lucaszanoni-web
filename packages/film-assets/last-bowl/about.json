@@ -10,5 +10,20 @@
       "what": "Everything",
       "who": "Lucas Zanoni, with Claude"
     }
+  ],
+  "learned": "I judged a small moving draft before the final: 1.7 seconds a frame against 5.1. Checking brightness frame by frame found a raindrop that whitened one frame and a bright first frame, and contact sheets had hidden both.",
+  "stages": [
+    {
+      "name": "First pass",
+      "picture": "first-pass.jpg"
+    },
+    {
+      "name": "Moving draft",
+      "picture": "draft.jpg"
+    },
+    {
+      "name": "Final",
+      "picture": "final.jpg"
+    }
   ]
 }
