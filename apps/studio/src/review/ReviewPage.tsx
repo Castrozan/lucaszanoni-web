@@ -142,11 +142,17 @@ function Verdicts({
   readonly timeRef: RefObject<number>;
   readonly onSent: () => Promise<void>;
 }) {
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(version.verdict?.note ?? "");
   const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"good" | "bad" | null>(null);
+  const sending = useRef(false);
+  const saved = version.verdict;
+  const isSaved = (verdict: "good" | "bad") =>
+    saved?.verdict === verdict && saved.note === note.trim();
   const send = async (verdict: "good" | "bad") => {
-    setBusy(true);
+    if (sending.current || isSaved(verdict)) return;
+    sending.current = true;
+    setBusy(verdict);
     try {
       await sendVerdict({
         draft: draft.id,
@@ -155,36 +161,55 @@ function Verdicts({
         note,
         time: timeRef.current,
       });
-      setNote("");
       setFailure(null);
       await onSent();
     } catch (error) {
       setFailure((error as Error).message);
     } finally {
-      setBusy(false);
+      sending.current = false;
+      setBusy(null);
     }
   };
   const big =
-    "min-h-16 flex-1 cursor-pointer border-2 bg-transparent font-grotesk text-[24px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50";
+    "min-h-16 flex-1 cursor-pointer border-2 font-grotesk text-[24px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default";
+  const look = {
+    good: {
+      idle: "bg-transparent border-status-positive text-status-positive hover:bg-status-positive hover:text-background",
+      done: "bg-status-positive border-status-positive text-background",
+    },
+    bad: {
+      idle: "bg-transparent border-status-negative text-status-negative hover:bg-status-negative hover:text-background",
+      done: "bg-status-negative border-status-negative text-background",
+    },
+  } as const;
+  const choose = (verdict: "good" | "bad") => {
+    const done = isSaved(verdict);
+    return (
+      <button
+        type="button"
+        data-testid={`verdict-${verdict}`}
+        data-saved={done}
+        aria-pressed={done}
+        aria-disabled={done || busy !== null}
+        onKeyDown={(event) => {
+          if (event.repeat) event.preventDefault();
+        }}
+        onClick={() => send(verdict)}
+        className={`${big} ${look[verdict][done ? "done" : "idle"]}`}
+      >
+        {busy === verdict
+          ? "Saving..."
+          : done
+            ? `\u2713 ${WORD[verdict]}, saved`
+            : WORD[verdict]}
+      </button>
+    );
+  };
   return (
     <section aria-label="Verdict" className="max-w-[760px]">
       <div className="flex gap-3">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => send("good")}
-          className={`${big} border-status-positive text-status-positive hover:bg-status-positive hover:text-background`}
-        >
-          Good
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => send("bad")}
-          className={`${big} border-status-negative text-status-negative hover:bg-status-negative hover:text-background`}
-        >
-          Bad
-        </button>
+        {choose("good")}
+        {choose("bad")}
       </div>
       <textarea
         aria-label="Note"
@@ -262,6 +287,7 @@ export default function ReviewPage() {
               <Given version={version} />
             </div>
             <Verdicts
+              key={`${draft.id}/${version.n}`}
               draft={draft}
               version={version}
               timeRef={timeRef}

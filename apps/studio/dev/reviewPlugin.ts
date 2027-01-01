@@ -201,8 +201,25 @@ async function recordVerdict(request: IncomingMessage): Promise<Verdict> {
     date: new Date().toISOString(),
     source: version.source,
   };
-  await appendFile(VERDICTS, `${JSON.stringify(verdict)}\n`);
-  return verdict;
+  return writeOnce(verdict);
+}
+
+let writing: Promise<unknown> = Promise.resolve();
+
+function writeOnce(verdict: Verdict): Promise<Verdict> {
+  const done = writing.then(async () => {
+    const last = readVerdicts()
+      .filter(
+        (one) => one.title === verdict.title && one.version === verdict.version,
+      )
+      .at(-1);
+    if (last && last.verdict === verdict.verdict && last.note === verdict.note)
+      return last;
+    await appendFile(VERDICTS, `${JSON.stringify(verdict)}\n`);
+    return verdict;
+  });
+  writing = done.catch(() => undefined);
+  return done;
 }
 
 function statusOf(error: unknown): number {
