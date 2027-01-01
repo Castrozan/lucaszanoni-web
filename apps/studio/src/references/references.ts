@@ -1,4 +1,4 @@
-import list from "../../../packages/film-assets/references/list.json";
+import list from "../../../../packages/film-assets/references/list.json";
 
 export const SECTIONS = list.sections;
 export const STYLES = list.styles;

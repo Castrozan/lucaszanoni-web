@@ -9,7 +9,7 @@ import { ASSETS } from "./assets";
 import { AssetPage } from "./AssetPage";
 import { Gallery } from "./Gallery";
 import { PicturesPage } from "./PicturesPage";
-import { ReferencesPage } from "./ReferencesPage";
+import { ReferencesPage } from "./references/ReferencesPage";
 import { StandingPage } from "./StandingPage";
 import "./globals.css";
 

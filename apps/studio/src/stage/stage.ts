@@ -3,10 +3,10 @@ import "./stage.css";
 import { openRoom, type Stage } from "@platform/film-assets/kit/room";
 
 const stages = import.meta.glob<{ default: Stage }>(
-  "../../../packages/film-assets/*/stage.ts",
+  "../../../../packages/film-assets/*/stage.ts",
 );
 const films = import.meta.glob<string>(
-  "../../../packages/film-assets/*/film.mp4",
+  "../../../../packages/film-assets/*/film.mp4",
   { query: "?url", import: "default" },
 );
 
@@ -15,7 +15,7 @@ const box = document.getElementById("box")!,
   wait = document.getElementById("wait")!;
 const name = new URLSearchParams(location.search).get("asset") ?? "";
 const find = <T>(all: Record<string, T>, file: string): T | undefined =>
-  all[`../../../packages/film-assets/${name}/${file}`];
+  all[`../../../../packages/film-assets/${name}/${file}`];
 
 async function playFilm(): Promise<boolean> {
   const film = find(films, "film.mp4");

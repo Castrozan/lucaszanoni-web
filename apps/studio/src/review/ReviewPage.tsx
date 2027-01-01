@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Header } from "../Header";
 import { loadDrafts, sendVerdict, type Draft, type Version } from "./drafts";
-import { Player } from "./Player";
+import { FilmPlayer } from "../FilmPlayer";
 
 const BUTTON =
   "min-h-11 cursor-pointer border border-border bg-transparent px-3 font-mono text-[13px] text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary";
@@ -16,10 +16,6 @@ const TEXT = {
   good: "text-status-positive",
   bad: "text-status-negative",
 } as const;
-
-function seconds(time: number): string {
-  return `${time.toFixed(1)} s`;
-}
 
 function useDrafts() {
   const [drafts, setDrafts] = useState<readonly Draft[] | null>(null);
@@ -125,7 +121,7 @@ function Given({ version }: { readonly version: Version }) {
       data-testid="given"
       className={`m-0 mb-4 border-l-2 border-current pl-3 text-[15px] leading-[1.7] ${TEXT[given.verdict]}`}
     >
-      Version {version.n}: {WORD[given.verdict]} at {seconds(given.time)}
+      Version {version.n}: {WORD[given.verdict]}
       {given.note && <span className="text-foreground">. {given.note}</span>}
     </p>
   );
@@ -268,9 +264,10 @@ export default function ReviewPage() {
               {draft.title}
             </h1>
             <Versions draft={draft} current={version} onPick={pickVersion} />
-            <Player
+            <FilmPlayer
               key={draft.id}
               src={version.url}
+              title={draft.title}
               clip={draft.clip}
               fps={version.fps}
               timeRef={timeRef}

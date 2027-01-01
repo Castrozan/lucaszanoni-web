@@ -85,26 +85,83 @@ button[aria-pressed="true"] {
 }
 .reel {
   position: absolute;
-  inset: 0 0 68px;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  background: #000;
 }
 .reel canvas {
   max-width: 100%;
   min-height: 0;
-  max-height: calc(100% - 44px);
+  flex: 1;
   aspect-ratio: 16 / 9;
   object-fit: contain;
 }
-.reel input {
-  width: min(720px, calc(100% - 32px));
+.reel-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  padding: 0 0 0 4px;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  color: #0a0a0a;
+  background: #ffd600;
+  border: 0;
+  border-radius: 50%;
+}
+.reel-start:hover {
+  background: #ffe34d;
+}
+.reel-start[hidden] {
+  display: none;
+}
+.reel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px;
+  background: rgb(0 0 0 / 0.75);
+}
+.reel-bar button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: none;
+  border: 0;
+}
+.reel-bar button[aria-pressed="true"] {
+  color: #f5f5f0;
+  background: none;
+}
+.reel-bar button:hover {
+  color: #ffd600;
+  background: none;
+}
+.reel-bar input {
+  flex: 1;
+  min-width: 60px;
   height: 32px;
   margin: 0;
   accent-color: #ffd600;
 }
+.reel-time {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #f5f5f0;
+}
 body:has(.playground) #box {
   bottom: 68px;
+}
+@media (max-width: 600px) {
+  .reel-time {
+    display: none;
+  }
+  .reel-bar {
+    gap: 2px;
+  }
 }

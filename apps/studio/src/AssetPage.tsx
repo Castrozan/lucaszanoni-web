@@ -1,6 +1,11 @@
+import { lazy, Suspense } from "react";
 import { ASSETS, type Asset, type Credit } from "./assets";
 import { Header } from "./Header";
 import { TakeItApart } from "./TakeItApart";
+
+const FilmPlayer = lazy(() =>
+  import("./FilmPlayer").then((module) => ({ default: module.FilmPlayer })),
+);
 
 const LINK =
   "text-foreground underline decoration-primary underline-offset-4 hover:text-primary";
@@ -38,12 +43,32 @@ export function AssetPage({ asset }: { readonly asset: Asset }) {
     <>
       <Header here={asset.title} />
       <main>
-        <iframe
-          title={asset.title}
-          src={`${import.meta.env.BASE_URL}stage.html?asset=${asset.id}`}
-          allow="fullscreen; autoplay"
-          className="block h-[calc(100dvh-11.5rem)] min-h-[380px] w-full border-0 bg-surface"
-        />
+        {asset.film && !asset.live ? (
+          <div className="bg-black">
+            <Suspense
+              fallback={
+                <img
+                  src={asset.poster}
+                  alt=""
+                  className="mx-auto block aspect-video max-h-[calc(100dvh-11.5rem)]"
+                />
+              }
+            >
+              <FilmPlayer
+                src={asset.film}
+                title={asset.title}
+                poster={asset.poster}
+              />
+            </Suspense>
+          </div>
+        ) : (
+          <iframe
+            title={asset.title}
+            src={`${import.meta.env.BASE_URL}stage.html?asset=${asset.id}`}
+            allow="fullscreen; autoplay"
+            className="block h-[calc(100dvh-11.5rem)] min-h-[380px] w-full border-0 bg-surface"
+          />
+        )}
         {asset.stages.length > 1 && (
           <TakeItApart key={asset.id} stages={asset.stages} />
         )}

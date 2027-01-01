@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Page } from "./Page";
+import { Page } from "../Page";
 import { SECTIONS, STYLES } from "./references";
 
 interface Widgets {
@@ -164,7 +164,7 @@ export function ReferencesPage() {
 }
 
 const pictures = import.meta.glob<string>(
-  "../../../packages/film-assets/references/styles/*.jpg",
+  "../../../../packages/film-assets/references/styles/*.jpg",
   { eager: true, query: "?url", import: "default" },
 );
 
@@ -191,7 +191,7 @@ function Styles() {
             <img
               src={
                 pictures[
-                  `../../../packages/film-assets/references/styles/${style.id}.jpg`
+                  `../../../../packages/film-assets/references/styles/${style.id}.jpg`
                 ]
               }
               alt=""

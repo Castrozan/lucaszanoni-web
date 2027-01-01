@@ -31,6 +31,7 @@ export interface Asset extends Omit<About, "stages"> {
   readonly id: string;
   readonly live: boolean;
   readonly poster: string;
+  readonly film?: string;
   readonly href: string;
   readonly stages: readonly Stage[];
 }
@@ -45,6 +46,13 @@ const abouts = import.meta.glob<About>(
 );
 const posters = import.meta.glob<string>(
   "../../../packages/film-assets/*/poster.jpg",
+  { eager: true, query: "?url", import: "default" },
+);
+const films = import.meta.glob<string>(
+  [
+    "../../../packages/film-assets/*/film.mp4",
+    "!../../../packages/film-assets/draft-*/film.mp4",
+  ],
   { eager: true, query: "?url", import: "default" },
 );
 const stagePictures = import.meta.glob<string>(
@@ -74,6 +82,7 @@ export const ASSETS: readonly Asset[] = Object.entries(abouts)
       ...about,
       id,
       poster,
+      film: films[`${HOME}${id}/film.mp4`],
       live: `${HOME}${id}/stage.ts` in stages,
       href: `${import.meta.env.BASE_URL}${id}`,
       stages: stagesOf(id, about.stages ?? []),

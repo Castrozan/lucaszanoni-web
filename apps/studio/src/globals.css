@@ -1,1 +1,127 @@
 @import "../../../packages/design-system/src/styles/tailwind-token-bridge.css";
+
+.film-player {
+  --video-brand: var(--ls-color-accent);
+  --video-focus-ring-color: var(--ls-color-accent);
+  --video-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --video-border: 0;
+  --video-sm-button-size: 44px;
+  --video-border-radius: 0;
+  --video-load-button-bg: var(--ls-color-accent);
+  display: flex;
+  aspect-ratio: var(--ratio);
+  width: min(100%, calc((100dvh - 11.5rem) * var(--ratio)));
+  margin: 0 auto;
+  background: #000;
+}
+
+.vds-start-duration,
+.vds-speed-menu,
+.vds-accessibility-menu {
+  display: none;
+}
+
+.film-player[data-fullscreen] {
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.film-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: inherit;
+}
+
+.film-player[data-with-clip] {
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.film-player[data-with-clip] .film-stage {
+  display: grid;
+  gap: 4px;
+  aspect-ratio: auto;
+  align-items: center;
+}
+
+.film-player[data-with-clip] [data-media-provider] {
+  aspect-ratio: auto;
+}
+
+.film-clip {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #000;
+}
+
+.film-tag {
+  position: absolute;
+  top: 8px;
+  padding: 2px 8px;
+  font:
+    12px/1.5 "IBM Plex Mono",
+    ui-monospace,
+    monospace;
+  color: #f5f5f5;
+  background: rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.film-tag-ours {
+  left: 8px;
+}
+
+.film-tag-clip {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .film-player[data-with-clip] .film-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  .film-tag-clip {
+    display: block;
+    left: calc(50% + 10px);
+  }
+}
+
+.film-player[data-with-clip][data-fullscreen] .film-stage {
+  height: 100%;
+}
+
+.film-player[data-with-clip][data-fullscreen] .film-clip,
+.film-player[data-with-clip][data-fullscreen] [data-media-provider] video {
+  height: 100%;
+}
+
+.film-big-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #0a0a0a;
+  background: var(--ls-color-accent);
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+}
+
+.film-big-play svg {
+  width: 32px;
+  height: 32px;
+}
+
+.film-player[data-started] .film-big-play {
+  display: none;
+}

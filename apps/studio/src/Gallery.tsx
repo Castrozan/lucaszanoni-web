@@ -1,7 +1,7 @@
 import { ASSETS, type Asset } from "./assets";
 import { PICTURES } from "./PicturesPage";
 import { Page } from "./Page";
-import { POST_COUNT, STYLE_COUNT } from "./references";
+import { POST_COUNT, STYLE_COUNT } from "./references/references";
 
 const LIVE = ASSETS.filter((asset) => asset.live);
 const FILMS = ASSETS.filter((asset) => !asset.live);
