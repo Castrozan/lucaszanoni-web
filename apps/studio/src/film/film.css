@@ -14,8 +14,8 @@
 }
 
 .vds-start-duration,
-.vds-speed-menu,
-.vds-accessibility-menu {
+.vds-speed-menu > .vds-menu-item,
+.vds-accessibility-menu > .vds-menu-item {
   display: none;
 }
 
@@ -60,7 +60,7 @@
   top: 8px;
   padding: 2px 8px;
   font:
-    12px/1.5 "Archivo Variable",
+    560 0.875rem/1.5 "Archivo Variable",
     system-ui,
     sans-serif;
   color: #f5f5f5;
