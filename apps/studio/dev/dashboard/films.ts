@@ -39,7 +39,6 @@ interface Kind {
   readonly id: string;
   readonly name: string;
   readonly next: string;
-  readonly unused?: Way["unused"];
 }
 
 interface Shown {
@@ -221,17 +220,11 @@ export function readOptions(file: string): {
 
 export const readWays = (levels: readonly Level[]): Way[] =>
   jsonOf<Kind[]>("types.json")
-    .map(({ id, name, next, unused }) => ({
+    .map(({ id, name, next }) => ({
       id,
       name,
       next,
       level: levels.find((one) => one.id === id)?.level ?? 0,
-      unused: (unused ?? []).map(({ name, what, example, cost }) => ({
-        name,
-        what,
-        example,
-        cost,
-      })),
     }))
     .sort((a, b) => a.level - b.level);
 
@@ -243,6 +236,7 @@ interface Ranked extends Pick<BestWay, "id" | "name" | "kind"> {
     readonly who: string;
     readonly proof?: readonly { readonly url?: string }[];
   }[];
+  readonly waiting?: readonly { readonly name: string }[];
 }
 
 export const readRanking = (): BestWay[] =>
@@ -250,11 +244,26 @@ export const readRanking = (): BestWay[] =>
     .filter((name) => name.endsWith(".json"))
     .flatMap((name) => {
       const file = `${RANKING}/${name}`;
-      const { id, name: title, kind, ways } = jsonOf<Ranked>(file);
+      const {
+        id,
+        name: title,
+        kind,
+        ways,
+        waiting = [],
+      } = jsonOf<Ranked>(file);
       const first = ways?.[0];
       if (!first) return [];
       const proof = first.proof?.find((one) => one.url)?.url ?? null;
       return [
-        { id, name: title, kind, way: first.name, who: first.who, proof, file },
+        {
+          id,
+          name: title,
+          kind,
+          way: first.name,
+          who: first.who,
+          proof,
+          file,
+          waiting: [...ways.slice(1), ...waiting].map((one) => one.name),
+        },
       ];
     });

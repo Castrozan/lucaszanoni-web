@@ -13,6 +13,7 @@ import { filmAt, proofOf, sourceAt } from "./useBoard";
 import { Newest } from "./Work";
 
 const COUNT = new Intl.NumberFormat("en-GB");
+const OTHER_WAYS = 3;
 const MARK = { good: "check", bad: "cross", mixed: "question" } as const;
 const SAID = { good: "Good", bad: "Bad", mixed: "So-so" } as const;
 
@@ -115,14 +116,21 @@ function type(board: Board, id: string): Shown | null {
             <b>Best way today:</b> <WayLink way={best} />
           </p>
         )}
+        {best && best.waiting.length > 0 && (
+          <>
+            <p>
+              <b>Other ways:</b>
+            </p>
+            <ul>
+              {best.waiting.slice(0, OTHER_WAYS).map((one) => (
+                <li key={one}>{one}</li>
+              ))}
+            </ul>
+          </>
+        )}
         {way && (
           <p>
             <b>Next:</b> {way.next}
-          </p>
-        )}
-        {way && way.unused.length > 0 && (
-          <p>
-            <b>Not tried:</b> {way.unused.map((one) => one.name).join(", ")}
           </p>
         )}
         <p>
@@ -257,17 +265,6 @@ const models = (board: Board): Shown => ({
   body: (
     <table>
       <tbody>
-        {board.ranking
-          .filter((one) => one.kind !== "film")
-          .map((one) => (
-            <tr key={one.id}>
-              <td>{one.name}</td>
-              <td>
-                <WayLink way={one} />
-              </td>
-              <td>Best way</td>
-            </tr>
-          ))}
         {bestModels(board.models).map((one) => (
           <tr key={one.job}>
             <td>{one.job}</td>
@@ -280,9 +277,20 @@ const models = (board: Board): Shown => ({
                 {one.name}
               </a>
             </td>
-            <td>{one.have ? <b>Have it</b> : "Not ours"}</td>
+            <td>{one.have ? <b>Have it</b> : "No"}</td>
           </tr>
         ))}
+        {board.ranking
+          .filter((one) => one.kind !== "film")
+          .map((one) => (
+            <tr key={one.id}>
+              <td>{one.name}</td>
+              <td>
+                <WayLink way={one} />
+              </td>
+              <td />
+            </tr>
+          ))}
       </tbody>
     </table>
   ),

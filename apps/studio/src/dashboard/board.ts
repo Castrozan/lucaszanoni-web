@@ -127,12 +127,6 @@ export interface Way {
   readonly name: string;
   readonly level: number;
   readonly next: string;
-  readonly unused: readonly {
-    readonly name: string;
-    readonly what: string;
-    readonly example?: string;
-    readonly cost?: string;
-  }[];
 }
 
 export interface BestWay {
@@ -143,6 +137,7 @@ export interface BestWay {
   readonly who: string;
   readonly proof: string | null;
   readonly file: string;
+  readonly waiting: readonly string[];
 }
 
 export interface Board {
