@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIBRARY, readVerdicts } from "../reviewPlugin";
 import type {
+  BestWay,
   Best,
   Credits,
   Film,
@@ -233,3 +234,27 @@ export const readWays = (levels: readonly Level[]): Way[] =>
       })),
     }))
     .sort((a, b) => a.level - b.level);
+
+export const RANKING = "sessions/types/ranking/rows";
+
+interface Ranked extends Pick<BestWay, "id" | "name" | "kind"> {
+  readonly ways?: readonly {
+    readonly name: string;
+    readonly who: string;
+    readonly proof?: readonly { readonly url?: string }[];
+  }[];
+}
+
+export const readRanking = (): BestWay[] =>
+  readdirSync(join(LIBRARY, RANKING))
+    .filter((name) => name.endsWith(".json"))
+    .flatMap((name) => {
+      const file = `${RANKING}/${name}`;
+      const { id, name: title, kind, ways } = jsonOf<Ranked>(file);
+      const first = ways?.[0];
+      if (!first) return [];
+      const proof = first.proof?.find((one) => one.url)?.url ?? null;
+      return [
+        { id, name: title, kind, way: first.name, who: first.who, proof, file },
+      ];
+    });

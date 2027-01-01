@@ -135,6 +135,16 @@ export interface Way {
   }[];
 }
 
+export interface BestWay {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: "film" | "asset" | "sound";
+  readonly way: string;
+  readonly who: string;
+  readonly proof: string | null;
+  readonly file: string;
+}
+
 export interface Board {
   readonly sessions: readonly OpenSession[];
   readonly focus: Focus | null;
@@ -147,5 +157,6 @@ export interface Board {
   readonly models: readonly Model[];
   readonly subscriptions: readonly Subscription[];
   readonly ways: readonly Way[];
+  readonly ranking: readonly BestWay[];
   readonly broken: readonly string[];
 }

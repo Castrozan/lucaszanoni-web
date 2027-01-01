@@ -13,7 +13,9 @@ import {
   readFocus,
   readLessons,
   readLevels,
+  RANKING,
   readOptions,
+  readRanking,
   readWays,
 } from "./dashboard/films";
 import { forgetPictures } from "./dashboard/pictures";
@@ -32,7 +34,7 @@ const TYPES: Record<string, string> = {
   ".mp4": "video/mp4",
 };
 const SOURCE =
-  /^(types\.json|(STANDING|EXPERIMENTS|INVENTORY)\.md|sessions\/showcase\/(films\.json|(verdicts|drafts)\.jsonl)|sessions\/dashboard\/(options\/[\w-]+\.json|(focus|credits|films-made)\.json|said\.jsonl)|sessions\/[a-z0-9-]+\/[A-Z-]+\.md)$/;
+  /^(types\.json|(STANDING|EXPERIMENTS|INVENTORY)\.md|sessions\/showcase\/(films\.json|(verdicts|drafts)\.jsonl)|sessions\/dashboard\/(options\/[\w-]+\.json|(focus|credits|films-made)\.json|said\.jsonl)|sessions\/types\/ranking\/rows\/[\w-]+\.json|sessions\/[a-z0-9-]+\/[A-Z-]+\.md)$/;
 
 function readBoard(base: string, changed: () => void): Board {
   const broken: string[] = [];
@@ -80,6 +82,7 @@ function readBoard(base: string, changed: () => void): Board {
     credits: part("Credits", readCredits, null),
     models: options.flatMap((one) => one.models),
     subscriptions: options.flatMap((one) => one.subscriptions),
+    ranking: part("Ranking", readRanking, []),
     ways: part("Ways forward", () => readWays(levels), []),
     broken,
   };
@@ -107,6 +110,7 @@ function liveBoard(base: () => string) {
       watch(LIBRARY, changed),
       watch(join(LIBRARY, "sessions/showcase"), changed),
       watch(join(LIBRARY, "sessions/dashboard"), { recursive: true }, changed),
+      watch(join(LIBRARY, RANKING), changed),
       watch(DRAFTS, { recursive: true }, changed),
       watch(REGISTRY, changed),
     ];
