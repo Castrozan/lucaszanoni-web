@@ -35,6 +35,8 @@ export function Judge({
   const [failure, setFailure] = useState<string | null>(null);
   const sending = useRef(false);
   const words = note.trim();
+  const pressed =
+    saved && saved.verdict !== "mixed" ? saved.verdict : undefined;
   const unsaved = saved !== null && saved.note !== words;
 
   useSpokenWords((more) => setNote((now) => `${now} ${more}`.trim()));
@@ -72,7 +74,7 @@ export function Judge({
 
   return (
     <section className="judge" aria-label="Your verdict">
-      <div className="judge-words" data-given={saved?.verdict}>
+      <div className="judge-words" data-given={pressed}>
         {(["good", "bad"] as const).map((verdict) => (
           <Button
             variant="ghost"
@@ -105,13 +107,13 @@ export function Judge({
           placeholder="Dictate any time. Your words land here."
           onChange={(event) => setNote(event.target.value)}
         />
-        {unsaved && (
+        {unsaved && pressed && (
           <Button
             type="button"
             variant="terminal"
             size="lg"
             disabled={busy !== null}
-            onClick={() => send(saved.verdict)}
+            onClick={() => send(pressed)}
           >
             Save these words
           </Button>

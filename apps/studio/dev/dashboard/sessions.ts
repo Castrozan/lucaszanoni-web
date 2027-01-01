@@ -69,19 +69,43 @@ const labelled = (words: string, label: string) =>
 const firstLine = (words: string) =>
   words.split("\n").find((line) => plain(line)) ?? "";
 
+export interface ShownDraft {
+  readonly maker: string | undefined;
+  readonly source: string;
+  readonly url: string;
+  readonly made: number;
+  readonly judged: boolean;
+}
+
+function draftsOf(
+  session: string,
+  root: string,
+  drafts: readonly ShownDraft[],
+): ShownDraft[] {
+  const made = drafts.filter(
+    ({ maker }) => maker !== undefined && session.startsWith(maker),
+  );
+  return made.length > 0
+    ? made
+    : drafts.filter(({ source }) => source.startsWith(`${root}/`));
+}
+
 function stateOf(
   one: Registered,
   words: string,
   hasDraft: boolean,
 ): Pick<OpenSession, "state" | "words"> {
   if (one.waitingFor || one.status === "waiting")
-    return { state: "you", words: short(one.waitingFor ?? firstLine(words)) };
+    return {
+      state: "you",
+      words: short(one.waitingFor || firstLine(words) || "A question"),
+    };
   if (one.status === "busy")
     return { state: "working", words: short(firstLine(words)) };
   const next = labelled(words, "Next");
   const doing = labelled(words, "Doing");
   if (next?.includes("?")) return { state: "you", words: short(next) };
-  if (hasDraft) return { state: "you", words: "Your verdict on its draft." };
+  if (hasDraft) return { state: "you", words: "" };
   if (doing) return { state: "job", words: short(doing) };
   return { state: "stopped", words: short(next ?? firstLine(words)) };
 }
@@ -98,7 +122,7 @@ export const pictureOf = (session: string) => pictures.get(session) ?? null;
 
 export function readSessions(
   base: string,
-  unjudged: readonly string[],
+  drafts: readonly ShownDraft[],
   changed: () => void,
 ): OpenSession[] {
   const roots = new Set<string>();
@@ -114,8 +138,11 @@ export function readSessions(
       one.sessionId.slice(0, 8);
     const root = join(LIBRARY, "sessions", folder);
     const hasRoot = brief?.startsWith(`${root}/`) ?? false;
-    if (hasRoot) roots.add(root);
-    const picture = hasRoot ? newestPicture(root, changed) : null;
+    const mine = draftsOf(one.sessionId, root, drafts);
+    const draft = mine.toSorted((a, b) => b.made - a.made)[0];
+    const looks = hasRoot && !draft;
+    if (looks) roots.add(root);
+    const picture = looks ? newestPicture(root, changed) : null;
     if (picture) pictures.set(one.sessionId, picture);
     return {
       id: one.sessionId,
@@ -129,14 +156,21 @@ export function readSessions(
       ...stateOf(
         one,
         transcript ? lastWordsIn(transcript) : "",
-        unjudged.some((source) => source.startsWith(`${root}/`)),
+        mine.some(({ judged }) => !judged),
       ),
-      picture: picture && {
-        url: `${base}__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
-        film: picture.film,
-        file: picture.file.slice(LIBRARY.length + 1),
-        time: picture.time,
-      },
+      picture: draft
+        ? {
+            url: draft.url,
+            film: true,
+            file: draft.source.replace(`${LIBRARY}/`, ""),
+            time: draft.made,
+          }
+        : picture && {
+            url: `${base}__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
+            film: picture.film,
+            file: picture.file.slice(LIBRARY.length + 1),
+            time: picture.time,
+          },
     };
   });
   forgetPictures(roots);

@@ -11,9 +11,10 @@ export const asksOf = ({ focus, sessions }: Board) => [
   ...sessions
     .filter(
       ({ state, words }) =>
-        state === "you" || (state === "stopped" && words.endsWith("?")),
+        (state === "you" && words) ||
+        (state === "stopped" && words.endsWith("?")),
     )
-    .map(({ words, making }) => words || making),
+    .map(({ words }) => words),
 ];
 
 export function NeedsYou({

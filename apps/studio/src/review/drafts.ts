@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 export type Word = "good" | "bad";
+export type Heard = Word | "mixed";
 
 export interface Verdict {
-  readonly verdict: Word;
+  readonly verdict: Heard;
   readonly note: string;
   readonly time: number;
 }

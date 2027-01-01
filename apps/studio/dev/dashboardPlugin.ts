@@ -6,6 +6,7 @@ import type { Board, Film, OpenSession } from "../src/dashboard/board";
 import {
   isFilm,
   isProof,
+  makersOfDrafts,
   optionFiles,
   readBest,
   readCredits,
@@ -46,12 +47,11 @@ function readBoard(base: string, changed: () => void): Board {
       return without;
     }
   };
-  const unjudged = part("Drafts", () => listDrafts(base), []).flatMap(
-    (draft) => {
-      const last = draft.versions.at(-1);
-      return last && !last.verdict ? [{ draft, last }] : [];
-    },
-  );
+  const drafts = part("Drafts", () => listDrafts(base), []).flatMap((draft) => {
+    const last = draft.versions.at(-1);
+    return last ? [{ draft, last }] : [];
+  });
+  const makers = part("Makers", makersOfDrafts, new Map<string, string>());
   const films = part<Film[] | null>("Films", readFilms, null);
   const levels = films ? part("Levels", () => readLevels(films), []) : [];
   const options = part("Options", optionFiles, []).map((file) =>
@@ -63,18 +63,26 @@ function readBoard(base: string, changed: () => void): Board {
       () =>
         readSessions(
           base,
-          unjudged.map(({ last }) => last.source),
+          drafts.map(({ draft, last }) => ({
+            maker: makers.get(draft.title),
+            source: last.source,
+            url: last.url,
+            made: Date.parse(last.made),
+            judged: last.verdict !== null,
+          })),
           changed,
         ),
       [],
     ),
     focus: part("Focus", readFocus, null),
-    waiting: unjudged.map(({ draft, last }) => ({
-      id: draft.id,
-      title: draft.title,
-      version: last.n,
-      made: last.made,
-    })),
+    waiting: drafts
+      .filter(({ last }) => !last.verdict)
+      .map(({ draft, last }) => ({
+        id: draft.id,
+        title: draft.title,
+        version: last.n,
+        made: last.made,
+      })),
     levels,
     films: films ?? [],
     best: part("Best films", () => readBest(films ?? []), []),

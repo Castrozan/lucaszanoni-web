@@ -58,6 +58,14 @@ const linesOf = <T>(path: string): T[] =>
         .map((line) => JSON.parse(line) as T)
     : [];
 
+export const makersOfDrafts = () =>
+  new Map(
+    linesOf<Draft>("sessions/showcase/drafts.jsonl").flatMap(
+      ({ title, briefFrom }) =>
+        briefFrom ? [[title, briefFrom.split(" ")[0]!] as const] : [],
+    ),
+  );
+
 export const readFocus = () => jsonOf<Focus>("sessions/dashboard/focus.json");
 
 export const readCredits = () =>

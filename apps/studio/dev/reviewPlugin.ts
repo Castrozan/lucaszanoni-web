@@ -14,6 +14,7 @@ export const LIBRARY =
 export const VERDICTS =
   process.env.STUDIO_VERDICTS ??
   join(LIBRARY, "sessions/showcase/verdicts.jsonl");
+const SPOKEN = join(LIBRARY, "sessions/dashboard/said.jsonl");
 const CLIPS = clipShelf(LIBRARY);
 const DRAFT_ID = /^draft-[a-z0-9-]+$/;
 const MEDIA_FILE = /^(film-\d+|clip)\.mp4$/;
@@ -38,11 +39,18 @@ interface About {
 export interface Verdict {
   readonly title: string;
   readonly version: number;
-  readonly verdict: "good" | "bad";
+  readonly verdict: "good" | "bad" | "mixed";
   readonly note: string;
   readonly time: number;
   readonly date: string;
   readonly source: string;
+}
+
+interface Spoken {
+  readonly title: string;
+  readonly time: string;
+  readonly word: Verdict["verdict"];
+  readonly words: string;
 }
 
 function readAbout(id: string): About {
@@ -61,10 +69,10 @@ function draftIds(): string[] {
     .map((entry) => entry.name);
 }
 
-export function readVerdicts(): Verdict[] {
+function readLines<T>(file: string): T[] {
   let text: string;
   try {
-    text = readFileSync(VERDICTS, "utf8");
+    text = readFileSync(file, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
@@ -75,12 +83,43 @@ export function readVerdicts(): Verdict[] {
     .map((line) => JSON.parse(line));
 }
 
+export const readVerdicts = () => readLines<Verdict>(VERDICTS);
+
+function spokenOn({ title, versions }: About): Verdict[] {
+  return readLines<Spoken>(SPOKEN)
+    .filter((one) => one.title === title)
+    .flatMap(({ time, word, words }) => {
+      const heard = versions
+        .filter((one) => Date.parse(one.made) <= Date.parse(time))
+        .at(-1);
+      if (!heard) return [];
+      const { n: version, source } = heard;
+      return [
+        {
+          title,
+          version,
+          verdict: word,
+          note: words,
+          time: 0,
+          date: time,
+          source,
+        },
+      ];
+    });
+}
+
+const verdictsOn = (about: About) =>
+  [
+    ...readVerdicts().filter((one) => one.title === about.title),
+    ...spokenOn(about),
+  ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+
 export function listDrafts(base: string) {
-  const verdicts = readVerdicts();
   return draftIds()
     .map((id) => ({ id, about: readAbout(id) }))
+    .map((one) => ({ ...one, verdicts: verdictsOn(one.about) }))
     .sort((a, b) => b.about.updated - a.about.updated)
-    .map(({ id, about }) => ({
+    .map(({ id, about, verdicts }) => ({
       id,
       title: about.title,
       updated: about.updated,
@@ -93,11 +132,7 @@ export function listDrafts(base: string) {
         made: version.made,
         fps: version.fps,
         verdict:
-          verdicts
-            .filter(
-              (one) => one.title === about.title && one.version === version.n,
-            )
-            .at(-1) ?? null,
+          verdicts.filter((one) => one.version === version.n).at(-1) ?? null,
       })),
     }));
 }
