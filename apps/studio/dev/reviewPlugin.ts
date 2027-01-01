@@ -226,9 +226,17 @@ export function reviewPlugin(): Plugin {
     },
     configureServer(server) {
       const prefix = `${base}dashboard/__review/`;
+      const shared = [`${base}review`, `${base}clip`];
       server.middlewares.use(async (request, response, next) => {
         const host = `localhost:${server.config.server.port}`;
         const url = new URL(request.originalUrl ?? "/", `http://${host}`);
+        if (shared.includes(url.pathname.replace(/\/$/, ""))) {
+          const page = url.pathname.slice(base.length);
+          response.writeHead(302, {
+            Location: `${base}dashboard/${page}${url.search}`,
+          });
+          return response.end();
+        }
         if (!url.pathname.startsWith(prefix)) return next();
         try {
           await answer(request, response, host, base, url);
