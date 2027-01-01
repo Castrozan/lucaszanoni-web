@@ -7,10 +7,10 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #111;
-  color: #fff;
+  background: var(--ls-color-background);
+  color: var(--ls-color-text-primary);
   font:
-    560 1rem/1.5 "Archivo Variable",
+    400 0.875rem/1.5 "IBM Plex Mono",
     system-ui,
     sans-serif;
 }
@@ -59,25 +59,25 @@ button {
   flex: none;
   min-height: 44px;
   padding: 0 18px;
-  border: 0;
-  border-radius: 99px;
-  background: rgb(20 20 20 / 0.82);
-  color: #fff;
+  border: 1px solid var(--ls-color-border);
+  border-radius: 8px;
+  background: var(--ls-color-surface-translucent);
+  color: var(--ls-color-text-primary);
   font: inherit;
   cursor: pointer;
 }
 
 button:hover {
-  background: rgb(70 70 70 / 0.9);
+  background: var(--ls-color-surface-raised);
 }
 
 button[aria-pressed="true"] {
-  background: #fff;
-  color: #111;
+  background: var(--ls-color-accent);
+  color: var(--ls-color-background);
 }
 
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 2px solid var(--ls-color-accent);
   outline-offset: 2px;
 }
 
@@ -101,7 +101,7 @@ button[aria-pressed="true"] {
   inset: 0;
   display: grid;
   place-items: center;
-  background: #000;
+  background: var(--ls-color-background);
 }
 
 .reel canvas {
@@ -119,17 +119,19 @@ button[aria-pressed="true"] {
 
 .reel-start {
   position: absolute;
+  border: 0;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   width: 76px;
   height: 76px;
   padding: 0;
-  background: #fff;
-  color: #111;
+  background: var(--ls-color-accent);
+  color: var(--ls-color-background);
 }
 
 .reel-start:hover {
-  background: #fff;
+  background: var(--ls-color-accent-muted);
   scale: 1.06;
 }
 
@@ -153,6 +155,7 @@ button[aria-pressed="true"] {
 }
 
 .reel-bar button {
+  border: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -166,13 +169,13 @@ button[aria-pressed="true"] {
 }
 
 .reel-bar button[aria-label="Loop"][aria-pressed="true"] {
-  background: #fff;
-  color: #111;
+  background: var(--ls-color-accent);
+  color: var(--ls-color-background);
 }
 
 .reel-bar button[aria-pressed="true"]:not([aria-label="Loop"]) {
   background: none;
-  color: #fff;
+  color: var(--ls-color-text-primary);
 }
 
 .reel-bar input {
@@ -180,7 +183,7 @@ button[aria-pressed="true"] {
   min-width: 40px;
   height: 32px;
   margin: 0 8px;
-  accent-color: #fff;
+  accent-color: var(--ls-color-accent);
 }
 
 .reel-time {

@@ -1,3 +1,4 @@
+import { Button } from "@platform/design-system";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { sendVerdict, type Draft, type Version, type Word } from "./drafts";
 
@@ -73,7 +74,8 @@ export function Judge({
     <section className="judge" aria-label="Your verdict">
       <div className="judge-words" data-given={saved?.verdict}>
         {(["good", "bad"] as const).map((verdict) => (
-          <button
+          <Button
+            variant="ghost"
             key={verdict}
             type="button"
             className="judge-word"
@@ -92,7 +94,7 @@ export function Judge({
               </svg>
             )}
             {label(verdict)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="judge-note">
@@ -104,14 +106,15 @@ export function Judge({
           onChange={(event) => setNote(event.target.value)}
         />
         {unsaved && (
-          <button
+          <Button
             type="button"
-            className="button"
+            variant="terminal"
+            size="lg"
             disabled={busy !== null}
             onClick={() => send(saved.verdict)}
           >
             Save these words
-          </button>
+          </Button>
         )}
       </div>
       <p className="judge-failure" role="alert">

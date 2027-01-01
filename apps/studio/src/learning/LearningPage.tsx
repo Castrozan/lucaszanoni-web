@@ -1,3 +1,4 @@
+import { Badge } from "@platform/design-system";
 import list from "../../../../packages/film-assets/standing/standing.json";
 import { ASSETS } from "../assets";
 import { References } from "../references/People";
@@ -52,7 +53,7 @@ function Row({
           </p>
         )}
       </div>
-      {cost && <p className="standing-cost">{cost}</p>}
+      {cost && <Badge variant="outline">{cost}</Badge>}
     </li>
   );
 }

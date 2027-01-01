@@ -1,11 +1,5 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { Button, useKeybind } from "@platform/design-system";
+import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
 import { FILMS, LIVE, type Asset } from "../assets";
 import { STYLES, styleCover } from "../references/references";
 import { matches, wordsOf } from "./find";
@@ -36,30 +30,24 @@ function Find({
   readonly onChange: (value: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const press = (event: KeyboardEvent) => {
-      const typing = (event.target as Element).matches?.("input, textarea");
-      if (event.key !== "/" || typing) return;
-      event.preventDefault();
-      input.current?.focus();
-    };
-    addEventListener("keydown", press);
-    return () => removeEventListener("keydown", press);
-  }, []);
+  const focus = () => input.current?.focus();
+  useKeybind({ id: "find", label: "Find", defaultBinding: "/", run: focus });
   return (
-    <input
-      ref={input}
-      className="find"
-      type="search"
-      aria-label="Find"
-      placeholder={
-        FoundClips
-          ? "Find any film, clip or character"
-          : "Find a film or character"
-      }
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
+    <label className="find">
+      <input
+        ref={input}
+        type="search"
+        aria-label="Find"
+        placeholder={
+          FoundClips
+            ? "Find any film, clip or character"
+            : "Find a film or character"
+        }
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <kbd aria-hidden="true">/</kbd>
+    </label>
   );
 }
 
@@ -120,9 +108,9 @@ function Found({
       {nothing && (
         <p className="lead">
           Nothing on the site says “{query.trim()}”.{" "}
-          <button type="button" className="button" onClick={onClear}>
+          <Button type="button" variant="terminal" size="lg" onClick={onClear}>
             Show everything
-          </button>
+          </Button>
         </p>
       )}
       {assets.length > 0 && <Rows assets={assets} size="large" />}

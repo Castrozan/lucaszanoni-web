@@ -1,0 +1,1 @@
+{"does":"The studio website follows the platform's design system: its colors and its components, which may be rearranged and rethought to suit the studio. Pages do not take their colors from a film.","paths":["apps/studio/src/site.css","apps/studio/src/Site.tsx","apps/studio/src/theatre/theatre.css"]}

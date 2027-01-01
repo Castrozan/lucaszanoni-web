@@ -28,14 +28,10 @@ interface About {
   readonly stages?: readonly StageAbout[];
 }
 
-type Colour = readonly [hue: number, chroma: number];
-
 export interface Look {
   readonly ratio: number;
   readonly columns?: number;
   readonly rows?: number;
-  readonly main: Colour;
-  readonly second: Colour;
 }
 
 export interface Asset extends Omit<About, "stages"> {

@@ -1,6 +1,11 @@
-import "@fontsource-variable/archivo/standard.css";
+import { paletteToCssVariables, THEME_PALETTES } from "@platform/design-system";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./stage.css";
 import { openRoom, type Stage } from "@platform/film-assets/kit/room";
+
+Object.entries(paletteToCssVariables(THEME_PALETTES.dark)).forEach(
+  ([name, value]) => document.documentElement.style.setProperty(name, value),
+);
 
 const stages = import.meta.glob<{ default: Stage }>(
   "../../../../packages/film-assets/*/stage.ts",

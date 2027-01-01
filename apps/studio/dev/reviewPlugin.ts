@@ -61,7 +61,9 @@ function draftIds(): string[] {
     .filter(
       (entry) =>
         DRAFT_ID.test(entry.name) &&
-        statSync(join(DRAFTS, entry.name)).isDirectory(),
+        statSync(join(DRAFTS, entry.name), {
+          throwIfNoEntry: false,
+        })?.isDirectory(),
     )
     .map((entry) => entry.name);
 }

@@ -1,3 +1,4 @@
+import { Badge, Button } from "@platform/design-system";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FilmPlayer } from "../FilmPlayer";
 import { useAddress } from "../router";
@@ -37,22 +38,29 @@ function Versions({
   return (
     <nav className="versions" aria-label="Versions">
       {draft.versions.map((one) => (
-        <a
+        <Button
           key={one.n}
-          className="button"
-          href={addressOf(draft, one)}
-          aria-current={one.n === current.n ? "true" : undefined}
+          asChild
+          size="lg"
+          variant={one.n === current.n ? "brand" : "terminal"}
         >
-          Version {one.n}
-          {one.verdict && (
-            <span className="versions-said" data-word={said(one)}>
-              {said(one)}
-            </span>
-          )}
-          {one === newest(draft) && !one.verdict && (
-            <span className="versions-said">new</span>
-          )}
-        </a>
+          <a
+            href={addressOf(draft, one)}
+            aria-current={one.n === current.n ? "true" : undefined}
+          >
+            Version {one.n}
+            {one.verdict && (
+              <Badge variant="outline" className="said" data-word={said(one)}>
+                {said(one)}
+              </Badge>
+            )}
+            {one === newest(draft) && !one.verdict && (
+              <Badge variant="outline" className="said">
+                new
+              </Badge>
+            )}
+          </a>
+        </Button>
       ))}
     </nav>
   );
@@ -175,9 +183,9 @@ function Looking({
             timeRef={timeRef}
           />
           {version.verdict && next && (
-            <a className="review-next" href={addressOf(next)}>
-              Next one waiting: {next.title}
-            </a>
+            <Button asChild variant="brand" size="lg" className="review-next">
+              <a href={addressOf(next)}>Next one waiting: {next.title}</a>
+            </Button>
           )}
         </div>
       </div>

@@ -41,7 +41,7 @@ export function Tile({
         {at !== null && (
           <>
             <span className="tile-frames" style={frameStyle(asset, at)} />
-            <span className="tile-moment" style={{ left: `${at * 100}%` }} />
+            <span className="tile-moment" style={{ width: `${at * 100}%` }} />
           </>
         )}
       </span>

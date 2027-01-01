@@ -1,3 +1,4 @@
+import { Button } from "@platform/design-system";
 import {
   useRef,
   useState,
@@ -59,19 +60,30 @@ export function Pictures({ pictures }: { readonly pictures: typeof PICTURES }) {
         <img src={shown.src} alt={shown.name} />
         <div className="picture-bar">
           <p>{shown.name}</p>
-          <button type="button" className="button" onClick={() => move(-1)}>
-            Back
-          </button>
-          <button type="button" className="button" onClick={() => move(1)}>
-            Next
-          </button>
-          <button
+          <Button
             type="button"
-            className="button"
+            variant="terminal"
+            size="lg"
+            onClick={() => move(-1)}
+          >
+            Back
+          </Button>
+          <Button
+            type="button"
+            variant="terminal"
+            size="lg"
+            onClick={() => move(1)}
+          >
+            Next
+          </Button>
+          <Button
+            type="button"
+            variant="terminal"
+            size="lg"
             onClick={() => dialog.current?.close()}
           >
             Close
-          </button>
+          </Button>
         </div>
       </dialog>
     </>

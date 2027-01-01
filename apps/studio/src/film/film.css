@@ -1,16 +1,16 @@
 .film-player {
-  --video-brand: var(--light);
-  --video-focus-ring-color: var(--light);
-  --video-font-family: "Archivo Variable", system-ui, sans-serif;
+  --video-brand: var(--ls-color-accent);
+  --video-focus-ring-color: var(--ls-color-accent);
+  --video-font-family: "IBM Plex Mono", system-ui, sans-serif;
   --video-border: 0;
   --video-sm-button-size: 44px;
   --video-border-radius: 0;
-  --video-load-button-bg: var(--light);
+  --video-load-button-bg: var(--ls-color-accent);
   display: flex;
   aspect-ratio: var(--ratio);
   width: min(100%, calc((100dvh - 11.5rem) * var(--ratio)));
   margin: 0 auto;
-  background: #000;
+  background: var(--ls-color-background);
 }
 
 .vds-start-duration,
@@ -52,7 +52,7 @@
   width: 100%;
   height: auto;
   object-fit: contain;
-  background: #000;
+  background: var(--ls-color-background);
 }
 
 .film-tag {
@@ -60,10 +60,10 @@
   top: 8px;
   padding: 2px 8px;
   font:
-    560 0.875rem/1.5 "Archivo Variable",
+    560 0.875rem/1.5 "IBM Plex Mono",
     system-ui,
     sans-serif;
-  color: #f5f5f5;
+  color: var(--ls-color-text-primary);
   background: rgb(0 0 0 / 0.6);
   pointer-events: none;
   z-index: 5;
@@ -107,8 +107,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: #0a0a0a;
-  background: var(--light);
+  color: var(--ls-color-background);
+  background: var(--ls-color-accent);
   box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
   cursor: pointer;
   transform: translate(-50%, -50%);

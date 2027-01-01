@@ -1,3 +1,4 @@
+import { Button } from "@platform/design-system";
 import {
   useRef,
   useState,
@@ -63,15 +64,16 @@ export function TakeItApart({
         </div>
         <div className="apart-stages" role="group" aria-label="Stages">
           {stages.map((one, at) => (
-            <button
+            <Button
               key={one.picture}
               type="button"
-              className="button"
+              variant={at === index ? "brand" : "terminal"}
+              size="lg"
               aria-pressed={at === index}
               onClick={() => setIndex(at)}
             >
               {at + 1}. {one.name}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

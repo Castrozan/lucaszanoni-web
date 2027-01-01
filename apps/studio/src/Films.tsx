@@ -1,22 +1,55 @@
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@platform/design-system";
 import type { Asset, Credit } from "./assets";
 import { Library } from "./library/Library";
 import { TakeItApart } from "./TakeItApart";
 import { Theatre } from "./theatre/Theatre";
 
-function Billing({ credits }: { readonly credits: readonly Credit[] }) {
+function Credits({ credits }: { readonly credits: readonly Credit[] }) {
   const named = (name: string, link?: string) =>
     link ? <a href={link}>{name}</a> : name;
   return (
-    <ul className="billing" aria-label="Credits">
-      {credits.map((credit) => (
-        <li key={`${credit.what}${credit.who}`}>
-          <span>{credit.what}</span> <b>{named(credit.who, credit.link)}</b>
-          {credit.licence && (
-            <span> {named(credit.licence, credit.licenceLink)}</span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="credits">
+      <Table aria-label="Credits">
+        <TableBody>
+          {credits.map((credit) => (
+            <TableRow key={`${credit.what}${credit.who}`}>
+              <TableCell>{credit.what}</TableCell>
+              <TableCell>{named(credit.who, credit.link)}</TableCell>
+              <TableCell>
+                {credit.licence && named(credit.licence, credit.licenceLink)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function Words({
+  title,
+  children,
+}: {
+  readonly title: string;
+  readonly children: string;
+}) {
+  return (
+    <Card className="card">
+      <CardHeader>
+        <h2>{title}</h2>
+      </CardHeader>
+      <CardContent>
+        <p>{children}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -24,15 +57,9 @@ function About({ asset }: { readonly asset: Asset }) {
   return (
     <section className="about" aria-label={`About ${asset.title}`}>
       <div className="about-words">
-        <div>
-          <h2>How it was made</h2>
-          <p>{asset.made}</p>
-        </div>
+        <Words title="How it was made">{asset.made}</Words>
         {asset.learned && (
-          <div>
-            <h2>What it taught me</h2>
-            <p>{asset.learned}</p>
-          </div>
+          <Words title="What it taught me">{asset.learned}</Words>
         )}
       </div>
       {asset.stages.length > 1 && (
@@ -42,7 +69,7 @@ function About({ asset }: { readonly asset: Asset }) {
           ratio={asset.look.ratio}
         />
       )}
-      <Billing credits={asset.credits} />
+      <Credits credits={asset.credits} />
     </section>
   );
 }

@@ -7,11 +7,11 @@
 
 .posts {
   columns: 21rem;
-  column-gap: 1.1rem;
+  column-gap: 1rem;
 }
 
 .post {
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
   break-inside: avoid;
   color-scheme: light;
 }
@@ -22,11 +22,13 @@
 
 .post[data-state="waiting"] {
   min-height: 20rem;
-  background: var(--raised);
+  border: 1px solid var(--ls-color-border);
+  background: var(--ls-color-surface);
 }
 
 .post > a {
   display: block;
   padding: 1rem;
-  background: var(--raised);
+  background: var(--ls-color-surface);
+  color: var(--ls-color-text-muted);
 }

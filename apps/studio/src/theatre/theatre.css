@@ -1,5 +1,5 @@
 .theatre {
-  --screen-height: clamp(20rem, calc(100dvh - 15.5rem), 54rem);
+  --screen-height: clamp(20rem, calc(100dvh - 17.5rem), 54rem);
   --screen-width: min(
     100vw,
     calc(var(--screen-height) * var(--ratio-on-stage))
@@ -8,14 +8,14 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: oklch(0.16 var(--chroma) var(--hue));
+  background: var(--ls-color-background);
 }
 
 .screen {
   display: grid;
   width: min(100%, var(--screen-width));
   aspect-ratio: var(--ratio-on-stage);
-  background: #000;
+  background: var(--ls-color-background);
 }
 
 .screen iframe {
@@ -34,8 +34,20 @@
   position: absolute;
   inset-block: 0;
   width: 50.2%;
-  background-image: var(--curtain);
-  background-size: 200% 100%;
+  background-image:
+    linear-gradient(var(--ls-color-accent), var(--ls-color-accent)),
+    linear-gradient(var(--ls-color-accent), var(--ls-color-accent)),
+    var(--curtain);
+  background-blend-mode: multiply, color, normal;
+  background-size:
+    auto,
+    auto,
+    200% 900%;
+  background-position:
+    0 0,
+    0 0,
+    0 50%;
+  filter: brightness(0.62);
   box-shadow: 0 0 2.5rem rgb(0 0 0 / 0.55);
   transition:
     width 0.42s cubic-bezier(0.5, 0, 0.8, 0.6),
@@ -66,7 +78,10 @@
 
 .curtain[data-side="right"] {
   right: 0;
-  background-position: 100% 0;
+  background-position:
+    0 0,
+    0 0,
+    100% 50%;
 }
 
 .theatre[data-open] .curtain {
@@ -77,7 +92,7 @@
 }
 
 .theatre[data-running] .curtain {
-  filter: brightness(0.3) saturate(0.8);
+  filter: brightness(0.22);
 }
 
 @media (max-width: 700px) {
@@ -94,7 +109,12 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--curtain) 0 0 / 100% 100%;
+    background:
+      linear-gradient(var(--ls-color-accent), var(--ls-color-accent)),
+      linear-gradient(var(--ls-color-accent), var(--ls-color-accent)),
+      var(--curtain) 0 50% / 100% 900%;
+    background-blend-mode: multiply, color, normal;
+    filter: brightness(0.62);
   }
 
   .screen {

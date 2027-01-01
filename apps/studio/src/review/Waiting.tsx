@@ -1,3 +1,4 @@
+import { Badge } from "@platform/design-system";
 import { isWaiting, useDrafts } from "./drafts";
 
 export default function Waiting({ here }: { readonly here: boolean }) {
@@ -9,11 +10,7 @@ export default function Waiting({ here }: { readonly here: boolean }) {
       aria-current={here ? "page" : undefined}
     >
       Review
-      {count > 0 && (
-        <span className="header-count" aria-label={`${count} waiting`}>
-          {count}
-        </span>
-      )}
+      {count > 0 && <Badge aria-label={`${count} waiting`}>{count}</Badge>}
     </a>
   );
 }

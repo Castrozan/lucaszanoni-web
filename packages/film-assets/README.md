@@ -12,7 +12,7 @@ Make one folder here. The site finds it by itself and publishes it on the next p
 | `poster.jpg`                                          | Yes              | The gallery picture, 1600x1000                                                                                              |
 | `stage.ts`                                            | For a live asset | A default function that draws into `room.box`; see `kit/room.ts`                                                            |
 | `film.mp4`                                            | For a film       | Plays when there is no `stage.ts`, or when a browser cannot draw it                                                         |
-| `look.json`, `curtain.png`, `cover.jpg`, `frames.jpg` | Yes              | The page's colours, curtain and moving thumbnail. `python3 look.py FOLDER` draws them all from the film, or from the poster |
+| `look.json`, `curtain.png`, `cover.jpg`, `frames.jpg` | Yes              | The page's shape, curtain and moving thumbnail. `python3 look.py FOLDER` draws them all from the film, or from the poster |
 
 `"plays": true` in `about.json` marks a live piece that is a film with an end: it stands among the films, by its `order`.
 

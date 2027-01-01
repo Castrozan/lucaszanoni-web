@@ -1,3 +1,4 @@
+import { Button } from "@platform/design-system";
 import { useMemo, useState, type CSSProperties } from "react";
 import { matches } from "../library/find";
 import { mediaOf, pageOf, useClips, type Clip } from "./clips";
@@ -40,13 +41,14 @@ function Group({
         ))}
       </div>
       {count < clips.length && (
-        <button
+        <Button
           type="button"
-          className="button"
+          variant="terminal"
+          size="lg"
           onClick={() => setCount(count + STEP)}
         >
           Show {Math.min(STEP, clips.length - count)} more
-        </button>
+        </Button>
       )}
     </section>
   );

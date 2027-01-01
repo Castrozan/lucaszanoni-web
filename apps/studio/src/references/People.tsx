@@ -1,3 +1,4 @@
+import { Button } from "@platform/design-system";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SECTIONS, STYLES, styleCover } from "./references";
 import "./references.css";
@@ -143,15 +144,16 @@ export function References() {
       </p>
       <div className="kinds" role="group" aria-label="Kinds">
         {kinds.map((kind) => (
-          <button
+          <Button
             key={kind.id}
             type="button"
-            className="button"
+            variant={kind.id === open ? "brand" : "terminal"}
+            size="lg"
             aria-pressed={kind.id === open}
             onClick={() => choose(kind.id)}
           >
             {kind.name} {kind.size}
-          </button>
+          </Button>
         ))}
       </div>
       {section ? (
@@ -162,13 +164,14 @@ export function References() {
             ))}
           </div>
           {count < section.posts.length && (
-            <button
+            <Button
               type="button"
-              className="button"
+              variant="terminal"
+              size="lg"
               onClick={() => setCount(count + STEP)}
             >
               Show {Math.min(STEP, section.posts.length - count)} more
-            </button>
+            </Button>
           )}
         </>
       ) : (

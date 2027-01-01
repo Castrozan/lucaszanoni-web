@@ -1,12 +1,6 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { ASSETS, LEAD, type Asset, type Look } from "./assets";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { BottomStatusBar } from "@platform/design-system/status-bar";
+import { ASSETS, LEAD, type Asset } from "./assets";
 import { Films } from "./Films";
 import { LearningPage } from "./learning/LearningPage";
 import { useAddress } from "./router";
@@ -23,18 +17,6 @@ const PLACES: Record<string, string> = {
   pictures: "pictures",
   play: "play",
 };
-const MOST_COLOUR = 0.085;
-
-function wear(look: Look): CSSProperties {
-  const [hue, chroma] = look.main;
-  const [secondHue, secondChroma] = look.second;
-  return {
-    "--hue": hue,
-    "--chroma": Math.min(chroma, MOST_COLOUR),
-    "--second-hue": secondChroma > 0.01 ? secondHue : hue,
-  } as CSSProperties;
-}
-
 function Header({ here }: { readonly here: string }) {
   const place = (to: string, name: string, at: string) => (
     <a href={`${BASE}${to}`} aria-current={here === at ? "page" : undefined}>
@@ -43,8 +25,10 @@ function Header({ here }: { readonly here: string }) {
   );
   return (
     <header className="header">
-      <p className="header-who">
-        <a href="/">Lucas Zanoni</a> makes short films, mostly by writing code.
+      <p>
+        <a href="/">Lucaszanoni</a>
+        <span aria-hidden="true">/</span>
+        <a href={BASE}>Studio</a>
       </p>
       <nav aria-label="Places">
         {place("", "Films", "films")}
@@ -59,6 +43,29 @@ function Header({ here }: { readonly here: string }) {
   );
 }
 
+function Bar({ here }: { readonly here: string }) {
+  const place = (id: string, to: string, label: string) => ({
+    kind: "link" as const,
+    id,
+    label,
+    href: `${BASE}${to}`,
+    isActive: here === id,
+  });
+  return (
+    <BottomStatusBar
+      registerSessionKeybind={false}
+      model={{
+        sessionLabel: "Studio",
+        windows: [
+          place("films", "", "Films"),
+          place("learning", "standing", "How it’s going"),
+          ...(Local ? [place("review", "review", "Review")] : []),
+        ],
+      }}
+    />
+  );
+}
+
 function useScrollTo(id: string): void {
   const [place] = useState(() => PLACES[id] ?? location.hash.slice(1));
   useEffect(() => {
@@ -68,12 +75,10 @@ function useScrollTo(id: string): void {
 }
 
 function Body({
-  look,
   title,
   here,
   children,
 }: {
-  readonly look: Look | null;
   readonly title: string;
   readonly here: string;
   readonly children: ReactNode;
@@ -84,17 +89,14 @@ function Body({
       : "Lucas Zanoni, films";
   }, [title]);
   return (
-    <div
-      className="site"
-      data-neutral={!look || undefined}
-      style={look ? wear(look) : undefined}
-    >
+    <div className="site">
       <Header here={here} />
       {children}
       <footer className="footer">
         <a href="/">lucaszanoni.com</a>
         <a href="https://github.com/Castrozan/lucaszanoni-web">The code</a>
       </footer>
+      <Bar here={here} />
     </div>
   );
 }
@@ -116,7 +118,7 @@ export function Site() {
 
   if (Local && (id === "review" || id === "clip"))
     return (
-      <Body look={null} title={id === "review" ? "Review" : "Clip"} here={id}>
+      <Body title={id === "review" ? "Review" : "Clip"} here={id}>
         <Suspense>
           <Local page={id} />
         </Suspense>
@@ -124,13 +126,13 @@ export function Site() {
     );
   if (id === "standing" || id === "references")
     return (
-      <Body look={LEAD.look} title="How it’s going" here="learning">
+      <Body title="How it’s going" here="learning">
         <LearningPage />
       </Body>
     );
   const { asset, home, missing } = filmsAt(id);
   return (
-    <Body look={asset.look} title={home ? "" : asset.title} here="films">
+    <Body title={home ? "" : asset.title} here="films">
       <Films asset={asset} home={home} missing={missing} />
     </Body>
   );
