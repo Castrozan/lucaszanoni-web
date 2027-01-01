@@ -1,5 +1,6 @@
 import { ASSETS, type Asset, type Credit } from "./assets";
 import { Header } from "./Header";
+import { TakeItApart } from "./TakeItApart";
 
 const LINK =
   "text-foreground underline decoration-primary underline-offset-4 hover:text-primary";
@@ -43,6 +44,9 @@ export function AssetPage({ asset }: { readonly asset: Asset }) {
           allow="fullscreen; autoplay"
           className="block h-[calc(100dvh-11.5rem)] min-h-[380px] w-full border-0 bg-surface"
         />
+        {asset.stages.length > 1 && (
+          <TakeItApart key={asset.id} stages={asset.stages} />
+        )}
         <div className="mx-auto grid max-w-[1400px] gap-x-12 gap-y-8 px-4 py-6 text-[14px] leading-[1.7] md:grid-cols-2 md:px-8">
           <div>
             <h1 className="m-0 font-grotesk text-[28px] font-bold tracking-[-0.5px]">
@@ -52,6 +56,14 @@ export function AssetPage({ asset }: { readonly asset: Asset }) {
             <p className="m-0 mt-4 max-w-[60ch] text-muted-foreground">
               {asset.made}
             </p>
+            {asset.learned && (
+              <>
+                <h2 className="m-0 mt-6 pb-2 font-grotesk text-[16px] font-bold">
+                  What we learned
+                </h2>
+                <p className="m-0 max-w-[60ch]">{asset.learned}</p>
+              </>
+            )}
           </div>
           <div>
             <h2 className="m-0 pb-3 font-grotesk text-[16px] font-bold">
