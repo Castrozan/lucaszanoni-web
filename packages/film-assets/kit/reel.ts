@@ -3,6 +3,7 @@ import type { Room } from "./room";
 type Film = { frames: number; rate: number };
 
 const RATES = [0.25, 0.5, 1, 1.5, 2];
+const LOOP_KEY = "film-loop";
 
 function control(label: string, text: string): HTMLButtonElement {
   const button = document.createElement("button");
@@ -25,6 +26,7 @@ export function playReel(
     start = control("Play", "▶"),
     clock = document.createElement("span"),
     pace = control("Speed", "1x"),
+    again = control("Loop", "Loop"),
     voice = control("Mute", "Sound"),
     full = control("Full screen", "Full screen");
   canvas.width = 1920;
@@ -36,13 +38,12 @@ export function playReel(
   frame.className = "reel";
   controls.className = "reel-bar";
   clock.className = "reel-time";
-  controls.append(play, clock, slider, pace, voice, full);
+  controls.append(play, clock, slider, pace, again, voice, full);
   start.className = "reel-start";
   frame.append(canvas, start, controls);
   room.box.append(frame);
   const context = canvas.getContext("2d")!;
   const sound = new Audio(soundFile);
-  sound.loop = true;
   sound.preservesPitch = false;
   const length = film.frames / film.rate;
   let at = 0,
@@ -50,7 +51,8 @@ export function playReel(
     playing = false,
     begun = false,
     drawn = -1,
-    audible = true;
+    audible = true,
+    loop = localStorage.getItem(LOOP_KEY) === "on";
   const speed = () => (playing ? rate : 0);
   const follow = () => {
     if (!audible || !speed() || document.hidden) return sound.pause();
@@ -68,13 +70,28 @@ export function playReel(
     voice.setAttribute("aria-pressed", String(on));
     voice.textContent = on ? "Sound" : "Muted";
   };
-  const toggle = () => {
-    playing = !playing;
+  const repeat = (on: boolean) => {
+    loop = on;
+    again.setAttribute("aria-pressed", String(on));
+  };
+  const run = (on: boolean) => {
+    playing = on;
     begun = true;
     start.hidden = playing;
     play.setAttribute("aria-label", playing ? "Pause" : "Play");
     play.textContent = playing ? "❚❚" : "▶";
     follow();
+  };
+  const toggle = () => {
+    if (!playing && at >= length) at = 0;
+    run(!playing);
+  };
+  const advance = (dt: number) => {
+    if (!playing) return;
+    at = sound.paused ? at + dt * rate : sound.currentTime;
+    if (at < length) return;
+    at = loop ? 0 : length;
+    run(loop);
   };
   const clockText = () => `${at.toFixed(1)} / ${length.toFixed(1)} s`;
   slider.oninput = () => {
@@ -89,6 +106,10 @@ export function playReel(
     rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]!;
     pace.textContent = `${rate}x`;
     follow();
+  };
+  again.onclick = () => {
+    repeat(!loop);
+    localStorage.setItem(LOOP_KEY, loop ? "on" : "off");
   };
   voice.onclick = () => {
     hear(!audible);
@@ -110,9 +131,10 @@ export function playReel(
   });
   document.addEventListener("visibilitychange", follow);
   hear(true);
+  repeat(loop);
   follow();
   room.animate((_, dt) => {
-    at = sound.paused ? (at + dt * speed()) % length : sound.currentTime;
+    advance(dt);
     clock.textContent = clockText();
     const moment = begun ? at : length / 6;
     const next = Math.min(film.frames - 1, Math.floor(moment * film.rate));
