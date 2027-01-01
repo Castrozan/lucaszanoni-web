@@ -20,6 +20,7 @@ export interface Film {
   readonly draftFrom: string | null;
   readonly verdicts: readonly Said[];
   readonly unknown: string | null;
+  readonly review: string | null;
 }
 
 export interface Level {
@@ -129,15 +130,34 @@ export interface Way {
   readonly next: string;
 }
 
-export interface BestWay {
+export interface RankedWay {
+  readonly name: string;
+  readonly who: string | null;
+  readonly cost: string | null;
+  readonly time: string | null;
+  readonly steps: readonly string[];
+  readonly clip: string | null;
+  readonly url: string | null;
+  readonly tried: boolean;
+}
+
+export interface Ranking {
   readonly id: string;
   readonly name: string;
   readonly kind: "film" | "asset" | "sound";
-  readonly way: string;
-  readonly who: string;
-  readonly proof: string | null;
   readonly file: string;
-  readonly waiting: readonly string[];
+  readonly ways: readonly RankedWay[];
+}
+
+export interface Choice {
+  readonly time: string;
+  readonly kind: "next" | "way" | "model" | "plan" | "answer" | "words";
+  readonly about: string;
+  readonly name: string;
+  readonly choice: string | null;
+  readonly words: string;
+  readonly session: string | null;
+  readonly page: string;
 }
 
 export interface Board {
@@ -152,6 +172,7 @@ export interface Board {
   readonly models: readonly Model[];
   readonly subscriptions: readonly Subscription[];
   readonly ways: readonly Way[];
-  readonly ranking: readonly BestWay[];
+  readonly ranking: readonly Ranking[];
+  readonly choices: readonly Choice[];
   readonly broken: readonly string[];
 }

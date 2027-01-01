@@ -1,36 +1,19 @@
 import { Button } from "@platform/design-system";
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { sendVerdict, type Draft, type Version, type Word } from "./drafts";
+import { useRef, useState } from "react";
+import type { Heard, Word } from "./drafts";
+import { useSpokenWords } from "./spoken";
 
 const NAME = { good: "Good", bad: "Bad" } as const;
 
-const isField = (target: EventTarget | null) =>
-  target instanceof HTMLElement && target.matches("input, textarea");
-
-function useSpokenWords(add: (words: string) => void) {
-  useEffect(() => {
-    const paste = (event: ClipboardEvent) => {
-      const words = event.clipboardData?.getData("text/plain").trim();
-      if (!words || isField(event.target)) return;
-      event.preventDefault();
-      add(words);
-    };
-    document.addEventListener("paste", paste);
-    return () => document.removeEventListener("paste", paste);
-  }, [add]);
-}
-
 export function Judge({
-  draft,
-  version,
-  timeRef,
+  given,
+  record,
 }: {
-  readonly draft: Draft;
-  readonly version: Version;
-  readonly timeRef: RefObject<number>;
+  readonly given: { readonly verdict: Heard; readonly note: string } | null;
+  readonly record: (verdict: Word, note: string) => Promise<unknown>;
 }) {
-  const [saved, setSaved] = useState(version.verdict);
-  const [note, setNote] = useState(version.verdict?.note ?? "");
+  const [saved, setSaved] = useState(given);
+  const [note, setNote] = useState(given?.note ?? "");
   const [busy, setBusy] = useState<Word | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const sending = useRef(false);
@@ -46,16 +29,9 @@ export function Judge({
     if (saved?.verdict === verdict && !unsaved) return;
     sending.current = true;
     setBusy(verdict);
-    const time = timeRef.current;
     try {
-      await sendVerdict({
-        draft: draft.id,
-        version: version.n,
-        verdict,
-        note: words,
-        time,
-      });
-      setSaved({ verdict, note: words, time });
+      await record(verdict, words);
+      setSaved({ verdict, note: words });
       setFailure(null);
     } catch (error) {
       setFailure((error as Error).message);

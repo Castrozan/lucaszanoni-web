@@ -6,20 +6,20 @@
   padding-bottom: 0;
 }
 
-.site:has(.wall) > .header {
+.site:has(.wall, .sheet) > .header {
   flex: none;
   font-size: 0.875rem;
 }
 
-.site:has(.wall) > .header [class*="text-"] {
+.site:has(.wall, .sheet) > .header [class*="text-"] {
   font-size: 0.875rem;
 }
 
-.site:has(.wall) > .footer {
+.site:has(.wall, .sheet) > .footer {
   display: none;
 }
 
-.site:has(.wall) > [aria-label="Status bar"] {
+.site:has(.wall, .sheet) > [aria-label="Status bar"] {
   display: none !important;
 }
 
@@ -36,7 +36,6 @@
   font: 500 1rem/1.2 var(--title);
 }
 
-.wall button,
 .wall a {
   appearance: none;
   border: 0;
@@ -49,7 +48,7 @@
   cursor: pointer;
 }
 
-.wall :is(button, a):focus-visible {
+.wall a:focus-visible {
   outline: 3px solid var(--ls-color-accent);
   outline-offset: 2px;
 }
@@ -88,7 +87,7 @@
   gap: 0.75rem;
 }
 
-.wall .board-bars button {
+.wall .board-bars a {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -109,7 +108,7 @@
   background: var(--ls-color-surface);
 }
 
-.board-bars button:hover .bar i {
+.board-bars a:hover .bar i {
   background: var(--ls-color-surface-raised);
 }
 
@@ -233,6 +232,10 @@
 .wall .needs-line {
   font-size: 1.5rem;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
 }
 
 .needs-line b {
@@ -278,7 +281,7 @@
   background: var(--tile);
 }
 
-.wall button.tile:hover {
+.wall a.tile:hover {
   background: var(--ls-color-surface-raised);
 }
 
@@ -393,107 +396,79 @@
   gap: 0.375rem;
 }
 
-.tile-films :is(button, img) {
+.tile-films :is(a, img) {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.tile-films button:hover img,
+.tile-films a:hover img,
 .needs-films a:hover video {
   filter: brightness(1.2);
 }
 
-.opened {
-  width: min(56rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 4rem);
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: var(--ls-color-surface-raised);
-  color: var(--ls-color-text-primary);
-  font: 400 1.125rem/1.45 var(--title);
+.place {
+  display: contents;
 }
 
-.opened::backdrop {
-  background: rgb(0 0 0 / 0.75);
-}
-
-.opened > div {
-  display: grid;
-  gap: 1.25rem;
-  padding: 1.5rem;
-}
-
-.opened header {
+.wall :is(.bar-name, .tile-name) {
   display: flex;
   align-items: center;
+}
+
+.bar-name {
+  justify-content: center;
+}
+
+.tile-name {
   justify-content: space-between;
 }
 
-.opened h2 {
-  font-size: 2rem;
-}
-
-.opened header button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-}
-
-.opened p a,
-.opened td a {
+.wall :is(.bar-name, .tile-name, .needs-line) [data-icon="next"] {
   color: var(--ls-color-accent);
 }
 
-.opened-picture :is(img, video) {
-  width: 100%;
-  max-height: 55dvh;
-  object-fit: contain;
+.wall .needs-line [data-icon="next"] {
+  margin-left: auto;
+  color: inherit;
 }
 
-.opened ul {
-  display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
-  list-style: disc;
+.wall a:hover :is(.bar-name, .tile-name) {
+  color: var(--ls-color-accent);
 }
 
-.opened table {
-  width: 100%;
-  border-collapse: collapse;
+.wall .needs-line:hover {
+  text-decoration: underline;
 }
 
-.opened :is(td, th) {
-  padding: 0.5rem 1rem 0.5rem 0;
-  border-top: 1px solid var(--ls-color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.opened td:first-child {
-  white-space: nowrap;
-}
-
-.opened thead th {
-  border-top: 0;
-}
-
-.wall .opened .said {
-  display: inline-flex;
+.work-talk {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--ls-color-accent);
-  white-space: nowrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  background: var(--ls-color-accent);
+  color: var(--ls-color-background);
+  font-size: 1.125rem;
 }
 
-.wall .opened .said[data-word="good"] {
-  color: var(--ls-color-status-positive);
+.work-one[data-main] > .work-talk {
+  padding: 0.625rem 0.875rem;
+  font-size: 1.5rem;
 }
 
-.wall .opened .said[data-word="bad"] {
-  color: var(--ls-color-status-negative);
+.tile-films a {
+  position: relative;
+}
+
+.tile-films [data-icon="play"] {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 3px var(--ls-color-background));
 }
 
 @media (width < 62rem) {
@@ -510,7 +485,7 @@
     flex-wrap: wrap;
   }
 
-  .wall .board-bars button {
+  .wall .board-bars a {
     flex: 1 0 22%;
     height: 9rem;
   }

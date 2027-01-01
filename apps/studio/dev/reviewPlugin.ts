@@ -5,7 +5,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { clipShelf } from "./clips";
-import { Refusal, refuseForeign, sendJson, sendMedia, statusOf } from "./http";
+import {
+  readJson,
+  Refusal,
+  refuseForeign,
+  sendJson,
+  sendMedia,
+  statusOf,
+} from "./http";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DRAFTS = resolve(HERE, "../../../packages/film-assets");
@@ -18,7 +25,6 @@ const SPOKEN = join(LIBRARY, "sessions/dashboard/said.jsonl");
 const CLIPS = clipShelf(LIBRARY);
 const DRAFT_ID = /^draft-[a-z0-9-]+$/;
 const MEDIA_FILE = /^(film-\d+|clip)\.mp4$/;
-const LARGEST_BODY = 65536;
 
 interface Version {
   readonly n: number;
@@ -137,22 +143,6 @@ export function listDrafts(base: string) {
     }));
 }
 
-function readBody(request: IncomingMessage): Promise<string> {
-  return new Promise((done, fail) => {
-    let body = "";
-    request.setEncoding("utf8");
-    request.on("data", (chunk: string) => {
-      body += chunk;
-      if (body.length > LARGEST_BODY) {
-        fail(new Refusal(413, "body too large"));
-        request.destroy();
-      }
-    });
-    request.on("end", () => done(body));
-    request.on("error", fail);
-  });
-}
-
 function checkVerdict(given: Record<string, unknown>) {
   if (typeof given.draft !== "string" || !DRAFT_ID.test(given.draft))
     throw new Refusal(400, "no such draft");
@@ -172,9 +162,7 @@ function checkVerdict(given: Record<string, unknown>) {
 }
 
 async function recordVerdict(request: IncomingMessage): Promise<Verdict> {
-  if (!request.headers["content-type"]?.startsWith("application/json"))
-    throw new Refusal(415, "a verdict is application/json");
-  const given = checkVerdict(JSON.parse(await readBody(request)));
+  const given = checkVerdict(await readJson(request));
   const about = readAbout(given.draft);
   const version = about.versions.find((one) => one.n === given.version);
   if (!version) throw new Refusal(400, "no such version");

@@ -1,26 +1,20 @@
 import { useEffect, useState } from "react";
 import type { Board } from "./board";
 
-const ROOT = `${import.meta.env.BASE_URL}__dashboard/`;
+export const ROOT = `${import.meta.env.BASE_URL}__dashboard/`;
 
 export const filmAt = (file: string) =>
   `${ROOT}film?file=${encodeURIComponent(file)}`;
 
-export const sourceAt = (file: string) =>
-  `${ROOT}source?file=${encodeURIComponent(file)}`;
+export const textAt = (query: URLSearchParams) =>
+  query.has("from")
+    ? `${ROOT}words?from=${encodeURIComponent(query.get("from")!)}`
+    : `${ROOT}source?file=${encodeURIComponent(query.get("file") ?? "")}`;
 
-export function proofOf(from: string): string {
-  if (/^[0-9a-f]{8} /.test(from))
-    return `${ROOT}words?from=${encodeURIComponent(from)}`;
-  return sourceAt(
-    from.startsWith("sessions/")
-      ? from.split(" ")[0]!
-      : "sessions/dashboard/films-made.json",
-  );
-}
+let seen: Board | null = null;
 
 export function useBoard() {
-  const [board, setBoard] = useState<Board | null>(null);
+  const [board, setBoard] = useState(seen);
   const [live, setLive] = useState(true);
 
   useEffect(() => {
@@ -34,7 +28,8 @@ export function useBoard() {
       if (stream && stream.readyState !== EventSource.CLOSED) return;
       stream = new EventSource(`${ROOT}events`);
       stream.onmessage = (event) => {
-        setBoard(JSON.parse(event.data) as Board);
+        seen = JSON.parse(event.data) as Board;
+        setBoard(seen);
         setLive(true);
       };
       stream.onerror = () => setLive(false);

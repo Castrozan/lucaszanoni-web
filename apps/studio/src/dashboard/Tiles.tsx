@@ -4,31 +4,27 @@ import type { Board } from "./board";
 import { Icon } from "./Icon";
 import { judged, liking, madeIn, speed, type Trend } from "./measure";
 import { bestModels } from "./models";
-import type { Open, Opened } from "./opened";
+import { to, type Place } from "./places";
 
 const SHOWN = 20;
 
 function Tile({
   name,
   what,
-  open,
   children,
 }: {
   readonly name: string;
-  readonly what: Opened;
-  readonly open: Open;
+  readonly what: Place;
   readonly children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className="tile"
-      data-tile={what.kind}
-      onClick={() => open(what)}
-    >
-      <span className="tile-name">{name}</span>
+    <a className="tile" data-tile={what} href={to(what)}>
+      <span className="tile-name">
+        {name}
+        <Icon name="next" />
+      </span>
       {children}
-    </button>
+    </a>
   );
 }
 
@@ -56,13 +52,7 @@ function Moved({
   );
 }
 
-export function Tiles({
-  board,
-  open,
-}: {
-  readonly board: Board;
-  readonly open: Open;
-}) {
+export function Tiles({ board }: { readonly board: Board }) {
   const heard = judged(board.films);
   const made = madeIn(board.films);
   const liked = liking(heard);
@@ -74,7 +64,7 @@ export function Tiles({
   return (
     <div className="board-tiles">
       {liked && (
-        <Tile name="Liked" what={{ kind: "liked" }} open={open}>
+        <Tile name="Liked" what="liked">
           <Moved trend={liked} unit="%" better="up" />
           <span className="tile-squares">
             {heard.slice(-SHOWN).map((said) => (
@@ -84,7 +74,7 @@ export function Tiles({
         </Tile>
       )}
       {fast && (
-        <Tile name="Draft time" what={{ kind: "speed" }} open={open}>
+        <Tile name="Draft time" what="speed">
           <Moved trend={fast} unit="min" better="down" />
           <span className="tile-bars">
             {recent.map((one) => (
@@ -102,21 +92,21 @@ export function Tiles({
           {board.best.map(({ id }) => {
             const asset = ASSETS.find((one) => one.id === id);
             return (
-              <button
+              <a
                 key={id}
-                type="button"
                 title={asset?.title ?? id}
                 aria-label={`Play ${asset?.title ?? id}`}
-                onClick={() => open({ kind: "film", id })}
+                href={to("film", id)}
               >
                 {asset && <img src={asset.cover} alt="" />}
-              </button>
+                <Icon name="play" />
+              </a>
             );
           })}
         </span>
       </section>
       {models.length > 0 && (
-        <Tile name="Best models" what={{ kind: "models" }} open={open}>
+        <Tile name="Best models" what="models">
           <span className="tile-number">
             {models.filter((one) => one.have).length}
             <small>/{models.length}</small>
@@ -129,7 +119,7 @@ export function Tiles({
         </Tile>
       )}
       {credits && (
-        <Tile name="Credits" what={{ kind: "credits" }} open={open}>
+        <Tile name="Credits" what="credits">
           <span className="tile-number">
             {Math.round(credits.left / 1000)}
             <small>k</small>

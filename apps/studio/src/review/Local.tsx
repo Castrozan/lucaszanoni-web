@@ -8,7 +8,13 @@ const DashboardPage = lazy(() =>
   })),
 );
 
-export default function Local({ page }: { readonly page: string }) {
-  if (page === "dashboard") return <DashboardPage />;
+export default function Local({
+  page,
+  rest,
+}: {
+  readonly page: string;
+  readonly rest: readonly string[];
+}) {
+  if (page === "dashboard") return <DashboardPage at={rest} />;
   return page === "review" ? <ReviewPage /> : <ClipPage />;
 }

@@ -4,6 +4,7 @@ import { extname, join } from "node:path";
 import type { Plugin } from "vite";
 import type { Board, Film, OpenSession } from "../src/dashboard/board";
 import {
+  isClip,
   isFilm,
   isProof,
   makersOfDrafts,
@@ -19,10 +20,11 @@ import {
   readRanking,
   readWays,
 } from "./dashboard/films";
+import { readChoices, recordChoice, recordVerdict } from "./dashboard/choices";
 import { forgetPictures } from "./dashboard/pictures";
 import { pictureOf, readSessions, REGISTRY } from "./dashboard/sessions";
 import { quoted } from "./dashboard/transcripts";
-import { Refusal, refuseForeign, sendMedia, statusOf } from "./http";
+import { Refusal, refuseForeign, sendJson, sendMedia, statusOf } from "./http";
 import { DRAFTS, LIBRARY, listDrafts } from "./reviewPlugin";
 
 const SETTLE = 250;
@@ -35,7 +37,7 @@ const TYPES: Record<string, string> = {
   ".mp4": "video/mp4",
 };
 const SOURCE =
-  /^(types\.json|(STANDING|EXPERIMENTS|INVENTORY)\.md|sessions\/showcase\/(films\.json|(verdicts|drafts)\.jsonl)|sessions\/dashboard\/(options\/[\w-]+\.json|(focus|credits|films-made)\.json|said\.jsonl)|sessions\/types\/ranking\/rows\/[\w-]+\.json|sessions\/[a-z0-9-]+\/[A-Z-]+\.md)$/;
+  /^(types\.json|(STANDING|EXPERIMENTS|INVENTORY)\.md|sessions\/showcase\/(films\.json|(verdicts|drafts)\.jsonl)|sessions\/dashboard\/(options\/[\w-]+\.json|(focus|credits|films-made)\.json|said\.jsonl)|sessions\/types\/ranking\/rows\/[\w-]+\.json|sessions\/([a-z0-9-]+\/)+[A-Z-]+\.md)$/;
 
 function readBoard(base: string, changed: () => void): Board {
   const broken: string[] = [];
@@ -52,7 +54,16 @@ function readBoard(base: string, changed: () => void): Board {
     return last ? [{ draft, last }] : [];
   });
   const makers = part("Makers", makersOfDrafts, new Map<string, string>());
-  const films = part<Film[] | null>("Films", readFilms, null);
+  const reviews = new Map(drafts.map(({ draft }) => [draft.title, draft.id]));
+  const films = part<Film[] | null>(
+    "Films",
+    () =>
+      readFilms().map((film) => ({
+        ...film,
+        review: reviews.get(film.title) ?? null,
+      })),
+    null,
+  );
   const levels = films ? part("Levels", () => readLevels(films), []) : [];
   const options = part("Options", optionFiles, []).map((file) =>
     part(file, () => readOptions(file), { models: [], subscriptions: [] }),
@@ -91,6 +102,7 @@ function readBoard(base: string, changed: () => void): Board {
     models: options.flatMap((one) => one.models),
     subscriptions: options.flatMap((one) => one.subscriptions),
     ranking: part("Ranking", readRanking, []),
+    choices: part("Choices", readChoices, []),
     ways: part("Ways forward", () => readWays(levels), []),
     broken,
   };
@@ -175,8 +187,23 @@ export function dashboardPlugin(): Plugin {
         const asked = (name: string) => url.searchParams.get(name) ?? "";
         try {
           refuseForeign(request, host);
-          if (request.method !== "GET") throw new Refusal(405, "only GET");
           const route = url.pathname.slice(prefix.length);
+          if (request.method === "POST") {
+            const { sessions } = readBoard(base, () => undefined);
+            if (route === "choose")
+              return sendJson(
+                response,
+                200,
+                await recordChoice(request, sessions),
+              );
+            if (route === "judge")
+              return sendJson(
+                response,
+                200,
+                await recordVerdict(request, sessions),
+              );
+          }
+          if (request.method !== "GET") throw new Refusal(405, "only GET");
           if (route === "events") return joinLive(response);
           if (route === "picture") {
             const file = pictureOf(asked("session"))?.file;
@@ -189,7 +216,8 @@ export function dashboardPlugin(): Plugin {
             );
           }
           if (route === "film") {
-            if (!isFilm(asked("file"))) throw new Refusal(404, "no such film");
+            if (!isFilm(asked("file")) && !isClip(asked("file")))
+              throw new Refusal(404, "no such film");
             return sendMedia(request, response, join(LIBRARY, asked("file")));
           }
           if (route === "source") {

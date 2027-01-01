@@ -87,11 +87,12 @@ function Body({
   here,
   children,
 }: {
-  readonly title: string;
+  readonly title: string | null;
   readonly here: string;
   readonly children: ReactNode;
 }) {
   useEffect(() => {
+    if (title === null) return;
     document.title = title
       ? `${title} | Lucas Zanoni, films`
       : "Lucas Zanoni, films";
@@ -124,11 +125,15 @@ export function Site() {
   const id = location.pathname.slice(BASE.length).replace(/\/$/, "");
   useScrollTo(id);
 
-  if (Local && LOCAL_TITLES[id])
+  const [local = "", ...rest] = id.split("/");
+  if (Local && LOCAL_TITLES[local])
     return (
-      <Body title={LOCAL_TITLES[id]} here={id}>
+      <Body
+        title={local === "dashboard" ? null : LOCAL_TITLES[local]!}
+        here={local}
+      >
         <Suspense>
-          <Local page={id} />
+          <Local page={local} rest={rest} />
         </Suspense>
       </Body>
     );

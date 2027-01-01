@@ -69,3 +69,29 @@ export function statusOf(error: unknown): number {
   if (error instanceof Refusal) return error.status;
   return (error as NodeJS.ErrnoException).code === "ENOENT" ? 404 : 500;
 }
+
+const LARGEST_BODY = 65536;
+
+function readBody(request: IncomingMessage): Promise<string> {
+  return new Promise((done, fail) => {
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk: string) => {
+      body += chunk;
+      if (body.length > LARGEST_BODY) {
+        fail(new Refusal(413, "body too large"));
+        request.destroy();
+      }
+    });
+    request.on("end", () => done(body));
+    request.on("error", fail);
+  });
+}
+
+export async function readJson(
+  request: IncomingMessage,
+): Promise<Record<string, unknown>> {
+  if (!request.headers["content-type"]?.startsWith("application/json"))
+    throw new Refusal(415, "send application/json");
+  return JSON.parse(await readBody(request));
+}

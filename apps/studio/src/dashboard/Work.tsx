@@ -1,7 +1,7 @@
 import type { Focus, OpenSession } from "./board";
 import { Icon, STATE } from "./Icon";
 import { isFocus, sessionName } from "./names";
-import type { Open } from "./opened";
+import { to } from "./places";
 import { brief } from "./time";
 
 const CARDS = 6;
@@ -28,28 +28,29 @@ function Session({
   session,
   now,
   main = false,
-  open,
 }: {
   readonly session: OpenSession;
   readonly now: number;
   readonly main?: boolean;
-  readonly open: Open;
 }) {
   return (
-    <button
-      type="button"
+    <a
       className="work-one"
       data-main={main || undefined}
       data-state={session.state}
-      onClick={() => open({ kind: "session", id: session.id })}
+      href={to("session", session.id)}
     >
       <Newest session={session} />
       <b>{sessionName(session)}</b>
+      <span className="work-talk" title="Talk to it">
+        <Icon name="talk" />
+        {main && "Talk"}
+      </span>
       <span className="work-state">
         <Icon name={session.state} label={STATE[session.state]} />
         {brief((now - session.since) / 60_000)}
       </span>
-    </button>
+    </a>
   );
 }
 
@@ -57,12 +58,10 @@ export function Work({
   sessions,
   focus,
   now,
-  open,
 }: {
   readonly sessions: readonly OpenSession[];
   readonly focus: Focus | null;
   readonly now: number;
-  readonly open: Open;
 }) {
   const main = sessions.find((one) => isFocus(one, focus?.focus));
   const others = sessions
@@ -75,22 +74,17 @@ export function Work({
   return (
     <section className="board-work" aria-label="Right now">
       {main ? (
-        <Session session={main} now={now} main open={open} />
+        <Session session={main} now={now} main />
       ) : (
         focus && (
-          <button
-            type="button"
-            className="work-one"
-            data-main
-            onClick={() => open({ kind: "focus" })}
-          >
+          <a className="work-one" data-main href={to("next")}>
             <b>Focus</b>
-          </button>
+          </a>
         )
       )}
       <div className="work-others">
         {others.slice(0, CARDS).map((session) => (
-          <Session key={session.id} session={session} now={now} open={open} />
+          <Session key={session.id} session={session} now={now} />
         ))}
       </div>
     </section>

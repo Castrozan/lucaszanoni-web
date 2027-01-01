@@ -1,6 +1,10 @@
 import type { OpenSession } from "./board";
 
 const PATHS = {
+  next: "m9 5 7 7-7 7-2-2 5-5-5-5z",
+  back: "m15 5-7 7 7 7 2-2-5-5 5-5z",
+  play: "M7 4v16l13-8z",
+  talk: "M3 4h18v13h-9l-5 4v-4H3z",
   working: "M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6z",
   stopped: "M6 4h4v16H6zM14 4h4v16h-4z",
   you: "M10 3h4v11h-4zM10 17h4v4h-4z",

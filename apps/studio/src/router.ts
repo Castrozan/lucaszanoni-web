@@ -31,11 +31,22 @@ function scrollThere(hash: string): void {
   else scrollTo({ top: 0, behavior });
 }
 
+function keepPlace(): void {
+  history.replaceState({ ...history.state, y: scrollY }, "");
+}
+
+export function returnToPlace(): void {
+  const top: unknown = history.state?.y;
+  if (typeof top === "number") scrollTo({ top, behavior: "instant" });
+}
+
 function follow(event: MouseEvent): void {
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = (event.target as Element).closest?.("a");
-  if (!link || link.target || link.origin !== location.origin) return;
+  if (!link || link.target) return;
+  keepPlace();
+  if (link.origin !== location.origin) return;
   if (!link.pathname.startsWith(import.meta.env.BASE_URL)) return;
   if (/\.\w+$/.test(link.pathname)) return;
   event.preventDefault();
@@ -49,5 +60,6 @@ export function startRouter(): void {
   document.addEventListener("click", follow);
   addEventListener("popstate", () => {
     byClick = false;
+    requestAnimationFrame(returnToPlace);
   });
 }

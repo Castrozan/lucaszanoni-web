@@ -7,6 +7,7 @@ import {
   newest,
   useDrafts,
   type Draft,
+  sendVerdict,
   type Version,
 } from "./drafts";
 import { Judge } from "./Judge";
@@ -180,9 +181,16 @@ function Looking({
         <div>
           <Judge
             key={`${draft.id}/${version.n}`}
-            draft={draft}
-            version={version}
-            timeRef={timeRef}
+            given={version.verdict}
+            record={(verdict, note) =>
+              sendVerdict({
+                draft: draft.id,
+                version: version.n,
+                verdict,
+                note,
+                time: timeRef.current,
+              })
+            }
           />
           {version.verdict && next && (
             <Button asChild variant="brand" size="lg" className="review-next">

@@ -2,7 +2,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIBRARY, readVerdicts } from "../reviewPlugin";
 import type {
-  BestWay,
   Best,
   Credits,
   Film,
@@ -10,6 +9,7 @@ import type {
   Lesson,
   Level,
   Model,
+  Ranking,
   Said,
   Subscription,
   Way,
@@ -105,6 +105,7 @@ function filmOf(versions: readonly Draft[]): Film {
     type: last.type,
     session: first.session,
     private: true,
+    review: null,
     brief: first.brief,
     briefFrom: first.briefFrom,
     draft: first.made,
@@ -238,40 +239,75 @@ export const readWays = (levels: readonly Level[]): Way[] =>
 
 export const RANKING = "sessions/types/ranking/rows";
 
-interface Ranked extends Pick<BestWay, "id" | "name" | "kind"> {
+interface RankedRow extends Pick<Ranking, "id" | "name" | "kind"> {
   readonly ways?: readonly {
     readonly name: string;
-    readonly who: string;
-    readonly proof?: readonly { readonly url?: string }[];
+    readonly who?: string;
+    readonly cost?: string;
+    readonly time?: string;
+    readonly steps?: readonly string[];
+    readonly proof?: readonly {
+      readonly url?: string;
+      readonly file?: string;
+    }[];
   }[];
-  readonly waiting?: readonly { readonly name: string }[];
+  readonly waiting?: readonly {
+    readonly name: string;
+    readonly url?: string;
+  }[];
 }
 
-export const readRanking = (): BestWay[] =>
+const CLIP = /^(ours|sessions)\/(?!.*\.\.).+\.mp4$/;
+
+export const readRanking = (): Ranking[] =>
   readdirSync(join(LIBRARY, RANKING))
     .filter((name) => name.endsWith(".json"))
-    .flatMap((name) => {
-      const file = `${RANKING}/${name}`;
+    .map((entry) => {
+      const file = `${RANKING}/${entry}`;
       const {
         id,
-        name: title,
+        name,
         kind,
-        ways,
+        ways = [],
         waiting = [],
-      } = jsonOf<Ranked>(file);
-      const first = ways?.[0];
-      if (!first) return [];
-      const proof = first.proof?.find((one) => one.url)?.url ?? null;
-      return [
-        {
-          id,
-          name: title,
-          kind,
-          way: first.name,
-          who: first.who,
-          proof,
-          file,
-          waiting: [...ways.slice(1), ...waiting].map((one) => one.name),
-        },
-      ];
+      } = jsonOf<RankedRow>(file);
+      return {
+        id,
+        name,
+        kind,
+        file,
+        ways: [
+          ...ways.map(
+            ({ name: way, who, cost, time, steps = [], proof = [] }) => ({
+              name: way,
+              who: who ?? null,
+              cost: cost ?? null,
+              time: time ?? null,
+              steps,
+              clip:
+                proof.find(
+                  (one) =>
+                    one.file &&
+                    CLIP.test(one.file) &&
+                    existsSync(join(LIBRARY, one.file)),
+                )?.file ?? null,
+              url: proof.find((one) => one.url)?.url ?? null,
+              tried: true,
+            }),
+          ),
+          ...waiting.map(({ name: way, url }) => ({
+            name: way,
+            who: null,
+            cost: null,
+            time: null,
+            steps: [],
+            clip: null,
+            url: url ?? null,
+            tried: false,
+          })),
+        ],
+      };
     });
+
+export const isClip = (file: string) =>
+  readRanking().some((row) => row.ways.some((way) => way.clip === file));

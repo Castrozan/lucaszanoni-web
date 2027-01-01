@@ -19,6 +19,9 @@ export interface Trend {
   readonly before: number | null;
 }
 
+export const unjudgedOf = (films: readonly Film[]) =>
+  films.filter((film) => film.verdicts.length === 0 && film.file);
+
 export const judged = (films: readonly Film[]): Heard[] =>
   films
     .flatMap(({ title, verdicts }) => {
