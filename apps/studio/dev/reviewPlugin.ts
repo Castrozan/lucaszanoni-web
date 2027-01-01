@@ -4,15 +4,15 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { clipShelf } from "./clips";
 
-const HOST = "localhost:4390";
-const ORIGIN = `http://${HOST}`;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DRAFTS = resolve(HERE, "../../../packages/film-assets");
-const VERDICTS = resolve(
-  HERE,
-  "../../../../../sessions/showcase/verdicts.jsonl",
-);
+const LIBRARY = process.env.STUDIO_LIBRARY ?? resolve(HERE, "../../../../..");
+const VERDICTS =
+  process.env.STUDIO_VERDICTS ??
+  join(LIBRARY, "sessions/showcase/verdicts.jsonl");
+const CLIPS = clipShelf(LIBRARY);
 const DRAFT_ID = /^draft-[a-z0-9-]+$/;
 const MEDIA_FILE = /^(film-\d+|clip)\.mp4$/;
 const LARGEST_BODY = 65536;
@@ -58,7 +58,11 @@ function readAbout(id: string): About {
 
 function draftIds(): string[] {
   return readdirSync(DRAFTS, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && DRAFT_ID.test(entry.name))
+    .filter(
+      (entry) =>
+        DRAFT_ID.test(entry.name) &&
+        statSync(join(DRAFTS, entry.name)).isDirectory(),
+    )
     .map((entry) => entry.name);
 }
 
@@ -84,6 +88,7 @@ function listDrafts(base: string) {
     .map(({ id, about }) => ({
       id,
       title: about.title,
+      updated: about.updated,
       clip: about.clip ? `${base}__review/media/${id}/clip.mp4` : null,
       versions: about.versions.map((version) => ({
         n: version.n,
@@ -101,14 +106,14 @@ function listDrafts(base: string) {
     }));
 }
 
-function refuseForeign(request: IncomingMessage) {
-  if (request.headers.host !== HOST)
-    throw new Refusal(403, "Host is not localhost:4390");
+function refuseForeign(request: IncomingMessage, host: string) {
+  if (request.headers.host !== host)
+    throw new Refusal(403, `Host is not ${host}`);
   const origin = request.headers.origin;
-  if (origin !== undefined && origin !== ORIGIN)
-    throw new Refusal(403, "Origin is not localhost:4390");
-  if (request.method === "POST" && origin !== ORIGIN)
-    throw new Refusal(403, "a verdict needs Origin localhost:4390");
+  if (origin !== undefined && origin !== `http://${host}`)
+    throw new Refusal(403, `Origin is not ${host}`);
+  if (request.method === "POST" && origin !== `http://${host}`)
+    throw new Refusal(403, `a verdict needs Origin ${host}`);
 }
 
 function sendJson(response: ServerResponse, status: number, body: unknown) {
@@ -133,6 +138,7 @@ function sendMedia(
   request: IncomingMessage,
   response: ServerResponse,
   file: string,
+  type = "video/mp4",
 ) {
   const size = statSync(file).size;
   const { partial, start, end } = byteRange(request.headers.range, size);
@@ -142,7 +148,7 @@ function sendMedia(
     return;
   }
   response.writeHead(partial ? 206 : 200, {
-    "Content-Type": "video/mp4",
+    "Content-Type": type,
     "Accept-Ranges": "bytes",
     "Cache-Control": "no-cache",
     "Content-Length": end - start + 1,
@@ -230,15 +236,25 @@ function statusOf(error: unknown): number {
 async function answer(
   request: IncomingMessage,
   response: ServerResponse,
+  host: string,
   base: string,
-  route: string,
+  url: URL,
 ) {
-  refuseForeign(request);
+  refuseForeign(request, host);
+  const route = url.pathname.slice(`${base}__review/`.length);
   const media = /^media\/([^/]+)\/([^/]+)$/.exec(route);
   if (request.method === "GET" && route === "drafts")
     return sendJson(response, 200, listDrafts(base));
   if (request.method === "POST" && route === "verdict")
     return sendJson(response, 200, await recordVerdict(request));
+  if (request.method === "GET" && route === "clips")
+    return sendJson(response, 200, CLIPS.list());
+  if (request.method === "GET" && (route === "film" || route === "poster")) {
+    const file = CLIPS.file(route, url.searchParams.get("key") ?? "");
+    if (!file) throw new Refusal(404, "no such clip");
+    const type = route === "film" ? "video/mp4" : "image/jpeg";
+    return sendMedia(request, response, file, type);
+  }
   if (request.method === "GET" && media) {
     const [, id = "", file = ""] = media;
     if (DRAFT_ID.test(id) && MEDIA_FILE.test(file))
@@ -258,10 +274,11 @@ export function reviewPlugin(): Plugin {
     configureServer(server) {
       const prefix = `${base}__review/`;
       server.middlewares.use(async (request, response, next) => {
-        const path = (request.url ?? "").split("?")[0] ?? "";
-        if (!path.startsWith(prefix)) return next();
+        const host = `localhost:${server.config.server.port}`;
+        const url = new URL(request.originalUrl ?? "/", `http://${host}`);
+        if (!url.pathname.startsWith(prefix)) return next();
         try {
-          await answer(request, response, base, path.slice(prefix.length));
+          await answer(request, response, host, base, url);
         } catch (error) {
           sendJson(response, statusOf(error), {
             error: (error as Error).message,

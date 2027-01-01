@@ -1,33 +1,38 @@
 * {
   box-sizing: border-box;
 }
+
 html,
 body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #0a0a0a;
-  color: #f5f5f0;
+  background: #111;
+  color: #fff;
   font:
-    15px/1.5 "IBM Plex Mono",
-    ui-monospace,
-    monospace;
+    560 1rem/1.5 "Archivo Variable",
+    system-ui,
+    sans-serif;
 }
+
 #box {
   position: absolute;
   inset: 0;
 }
+
 #box > canvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
 }
+
 #box > video {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
+
 #bar {
   position: absolute;
   left: 0;
@@ -39,37 +44,43 @@ body {
   overflow-x: auto;
   scrollbar-width: none;
 }
+
 #bar::before,
 #bar::after {
   content: "";
   margin: auto;
 }
+
 #bar:empty {
   display: none;
 }
+
 button {
   flex: none;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(20 20 20 / 0.82);
+  color: #fff;
   font: inherit;
-  font-size: 13px;
-  color: #f5f5f0;
-  background: rgb(10 10 10 / 0.82);
-  border: 1px solid #3a3a3a;
   cursor: pointer;
 }
+
 button:hover {
-  border-color: #888888;
+  background: rgb(70 70 70 / 0.9);
 }
+
 button[aria-pressed="true"] {
-  color: #0a0a0a;
-  background: #ffd600;
-  border-color: #ffd600;
+  background: #fff;
+  color: #111;
 }
+
 :focus-visible {
-  outline: 2px solid #ffd600;
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }
+
 #wait {
   position: absolute;
   inset: 0;
@@ -80,88 +91,119 @@ button[aria-pressed="true"] {
   text-align: center;
   pointer-events: none;
 }
+
 #wait[hidden] {
   display: none;
 }
+
 .reel {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   background: #000;
 }
+
 .reel canvas {
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  flex: 1;
-  aspect-ratio: 16 / 9;
   object-fit: contain;
 }
+
+.reel svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
 .reel-start {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 64px;
-  height: 64px;
-  padding: 0 0 0 4px;
-  transform: translate(-50%, -50%);
-  font-size: 22px;
-  color: #0a0a0a;
-  background: #ffd600;
-  border: 0;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  background: #fff;
+  color: #111;
 }
+
 .reel-start:hover {
-  background: #ffe34d;
+  background: #fff;
+  scale: 1.06;
 }
+
+.reel-start svg {
+  width: 38px;
+  height: 38px;
+}
+
 .reel-start[hidden] {
   display: none;
 }
+
 .reel-bar {
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 4px 12px;
-  background: rgb(0 0 0 / 0.75);
+  gap: 2px;
+  padding: 28px 10px 6px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.8));
 }
+
 .reel-bar button {
-  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
   padding: 0 10px;
-  font-size: 13px;
-  background: none;
-  border: 0;
-}
-.reel-bar button[aria-pressed="true"] {
-  color: #f5f5f0;
   background: none;
 }
+
 .reel-bar button:hover {
-  color: #ffd600;
-  background: none;
+  background: rgb(255 255 255 / 0.18);
 }
+
+.reel-bar button[aria-label="Loop"][aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+}
+
+.reel-bar button[aria-pressed="true"]:not([aria-label="Loop"]) {
+  background: none;
+  color: #fff;
+}
+
 .reel-bar input {
   flex: 1;
-  min-width: 60px;
+  min-width: 40px;
   height: 32px;
-  margin: 0;
-  accent-color: #ffd600;
+  margin: 0 8px;
+  accent-color: #fff;
 }
+
 .reel-time {
-  font-size: 12px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: #f5f5f0;
 }
+
 body:has(.playground) #box {
   bottom: 68px;
 }
+
 @media (max-width: 600px) {
   .reel-time {
     display: none;
   }
+
   .reel-bar {
-    gap: 2px;
+    padding-inline: 2px;
+    gap: 0;
+  }
+
+  .reel-bar button {
+    padding: 0 8px;
   }
 }

@@ -504,18 +504,12 @@ importers:
 
   apps/studio:
     dependencies:
-      '@fontsource-variable/space-grotesk':
-        specifier: ^5.0.0
-        version: 5.2.10
-      '@fontsource/ibm-plex-mono':
-        specifier: ^5.0.0
-        version: 5.2.7
+      '@fontsource-variable/archivo':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@platform/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@platform/design-system':
-        specifier: workspace:*
-        version: link:../../packages/design-system
       '@platform/film-assets':
         specifier: workspace:*
         version: link:../../packages/film-assets
@@ -532,9 +526,6 @@ importers:
       '@platform/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
-      '@tailwindcss/vite':
-        specifier: ^4.3.1
-        version: 4.3.1(vite@8.0.16(@types/node@22.20.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1))
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.17
@@ -544,9 +535,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.0.2
         version: 6.0.2(@rolldown/plugin-babel@0.2.4(@babel/core@8.1.2)(@babel/runtime@7.29.7)(rolldown@1.0.3)(vite@8.0.16(@types/node@22.20.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1)))(vite@8.0.16(@types/node@22.20.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1))
-      tailwindcss:
-        specifier: ^4.3.1
-        version: 4.3.1
       typescript:
         specifier: ^5.7.0
         version: 5.9.3
@@ -1485,6 +1473,9 @@ packages:
 
   '@floating-ui/utils@0.2.11':
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
+
+  '@fontsource-variable/archivo@6.0.2':
+    resolution: {integrity: sha512-9ymd9HLT2cNlayqv0/VfrdcAm943BlGDPW+q3HAcTBGJBHjN0GckrPo26cmkagYN80E7ltbel0FI0KQsQaoUpA==}
 
   '@fontsource-variable/space-grotesk@5.2.10':
     resolution: {integrity: sha512-yJQO/o35/hAP3CFnpdFTwQku2yzJOae2HIpBmqkOVoxhhXJaQP3g+b6Jrz7u+eI7A5ZdCIf88uMWpBJdFiGr5w==}
@@ -4447,6 +4438,8 @@ snapshots:
       react-dom: 19.2.7(react@19.2.7)
 
   '@floating-ui/utils@0.2.11': {}
+
+  '@fontsource-variable/archivo@6.0.2': {}
 
   '@fontsource-variable/space-grotesk@5.2.10': {}
 

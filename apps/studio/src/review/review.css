@@ -1,0 +1,209 @@
+.review {
+  padding: 0.4rem var(--edge) 0;
+}
+
+.review-notice {
+  margin-bottom: 1rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--raised);
+}
+
+.review-empty {
+  padding: 18vh 0;
+  text-align: center;
+}
+
+.review-empty p {
+  margin-top: 1rem;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  margin-bottom: 0.9rem;
+}
+
+.review-head h1 {
+  font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+}
+
+.review-head p {
+  color: var(--soft);
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.versions-said {
+  color: var(--soft);
+}
+
+.versions-said[data-word="good"] {
+  color: var(--good);
+}
+
+.versions-said[data-word="bad"] {
+  color: var(--bad);
+}
+
+.button[aria-current="true"] .versions-said {
+  color: inherit;
+}
+
+.review .film-player {
+  width: min(100%, calc((100dvh - 20rem) * var(--ratio)));
+  min-width: min(100%, 24rem);
+}
+
+.review .film-player[data-with-clip] {
+  width: 100%;
+}
+
+.review .film-player[data-with-clip] video {
+  max-height: max(18rem, calc(100dvh - 20rem));
+  object-fit: contain;
+}
+
+.review-below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+  padding-top: 1.1rem;
+}
+
+.review-look {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  max-width: 58ch;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.review-look b {
+  display: block;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 560;
+}
+
+.judge-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.judge-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 4.2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--raised);
+  color: var(--word);
+  font-size: 1.6rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.judge-word[data-word="good"] {
+  --word: var(--good);
+}
+
+.judge-word[data-word="bad"] {
+  --word: var(--bad);
+}
+
+.judge-word:hover {
+  background: var(--line);
+}
+
+.judge-word[data-saved="true"] {
+  background: var(--word);
+  color: #111;
+  cursor: default;
+}
+
+.judge-words[data-given] .judge-word[data-saved="false"] {
+  font-size: 1.1875rem;
+}
+
+.judge-word svg {
+  width: 1.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.judge-note {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 0.7rem;
+}
+
+.judge-note textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: transparent;
+  resize: vertical;
+}
+
+.judge-note textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.judge-failure {
+  color: var(--bad);
+}
+
+.review-next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 620;
+}
+
+.review-shelves {
+  display: grid;
+  gap: 3rem;
+  padding-top: 3.5rem;
+}
+
+.review-shelves h2 {
+  margin-bottom: 1rem;
+}
+
+.review-shelves video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile[aria-current="true"] .tile-picture {
+  outline: 3px solid var(--light);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .review-below {
+    grid-template-columns: 1fr;
+  }
+
+  .review-below > :last-child {
+    order: -1;
+  }
+}

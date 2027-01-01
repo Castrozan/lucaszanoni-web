@@ -1,4 +1,4 @@
-import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource-variable/archivo/standard.css";
 import "./stage.css";
 import { openRoom, type Stage } from "@platform/film-assets/kit/room";
 

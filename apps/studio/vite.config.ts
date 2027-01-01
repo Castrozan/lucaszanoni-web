@@ -1,5 +1,4 @@
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { reviewPlugin } from "./dev/reviewPlugin";
 import appRegistry from "../../packages/config/src/app-registry.json" with { type: "json" };
@@ -11,7 +10,7 @@ if (!mountPath) {
 
 export default defineConfig({
   base: mountPath,
-  plugins: [react(), tailwindcss(), reviewPlugin()],
+  plugins: [react(), reviewPlugin()],
   server: { host: "localhost" },
   build: {
     target: "es2022",

@@ -24,15 +24,29 @@ interface About {
   readonly made: string;
   readonly credits: readonly Credit[];
   readonly learned?: string;
+  readonly plays?: boolean;
   readonly stages?: readonly StageAbout[];
+}
+
+type Colour = readonly [hue: number, chroma: number];
+
+export interface Look {
+  readonly ratio: number;
+  readonly columns?: number;
+  readonly rows?: number;
+  readonly main: Colour;
+  readonly second: Colour;
 }
 
 export interface Asset extends Omit<About, "stages"> {
   readonly id: string;
   readonly live: boolean;
-  readonly poster: string;
+  readonly cover: string;
+  readonly curtain: string;
+  readonly frames?: string;
   readonly film?: string;
   readonly href: string;
+  readonly look: Look;
   readonly stages: readonly Stage[];
 }
 
@@ -44,8 +58,16 @@ const abouts = import.meta.glob<About>(
   ],
   { eager: true, import: "default" },
 );
-const posters = import.meta.glob<string>(
-  "../../../packages/film-assets/*/poster.jpg",
+const looks = import.meta.glob<Look>(
+  "../../../packages/film-assets/*/look.json",
+  { eager: true, import: "default" },
+);
+const pictures = import.meta.glob<string>(
+  "../../../packages/film-assets/*/{poster,cover,frames}.jpg",
+  { eager: true, query: "?url", import: "default" },
+);
+const curtains = import.meta.glob<string>(
+  "../../../packages/film-assets/*/curtain.png",
   { eager: true, query: "?url", import: "default" },
 );
 const films = import.meta.glob<string>(
@@ -59,33 +81,51 @@ const stagePictures = import.meta.glob<string>(
   "../../../packages/film-assets/*/stages/*.jpg",
   { eager: true, query: "?url", import: "default" },
 );
-const stages = import.meta.glob("../../../packages/film-assets/*/stage.ts");
+const live = import.meta.glob("../../../packages/film-assets/*/stage.ts");
+
+function need<T>(found: T | undefined, id: string, file: string): T {
+  if (found) return found;
+  throw new Error(
+    `packages/film-assets/${id} has no ${file}: run look.py on it`,
+  );
+}
 
 function stagesOf(id: string, listed: readonly StageAbout[]): Stage[] {
   return listed.map((stage) => {
-    const src = stagePictures[`${HOME}${id}/stages/${stage.picture}`];
-    if (!src)
-      throw new Error(
-        `packages/film-assets/${id}/stages has no ${stage.picture}`,
-      );
-    return { ...stage, src };
+    const file = `stages/${stage.picture}`;
+    return {
+      ...stage,
+      src: need(stagePictures[`${HOME}${id}/${file}`], id, file),
+    };
   });
 }
 
 export const ASSETS: readonly Asset[] = Object.entries(abouts)
   .map(([path, about]) => {
     const id = path.slice(HOME.length, -"/about.json".length);
-    const poster = posters[`${HOME}${id}/poster.jpg`];
-    if (!poster)
-      throw new Error(`packages/film-assets/${id} has no poster.jpg`);
+    const at = `${HOME}${id}/`;
+    const isLive = `${at}stage.ts` in live;
     return {
       ...about,
       id,
-      poster,
-      film: films[`${HOME}${id}/film.mp4`],
-      live: `${HOME}${id}/stage.ts` in stages,
+      live: isLive,
+      look: need(looks[`${at}look.json`], id, "look.json"),
+      curtain: need(curtains[`${at}curtain.png`], id, "curtain.png"),
+      cover: need(
+        pictures[`${at}cover.jpg`] ?? pictures[`${at}poster.jpg`],
+        id,
+        "cover.jpg",
+      ),
+      frames: pictures[`${at}frames.jpg`],
+      film: films[`${at}film.mp4`],
       href: `${import.meta.env.BASE_URL}${id}`,
       stages: stagesOf(id, about.stages ?? []),
     };
   })
-  .sort((a, b) => Number(a.live) - Number(b.live) || a.order - b.order);
+  .sort((a, b) => a.order - b.order);
+
+const isFilm = (asset: Asset) => !asset.live || asset.plays === true;
+
+export const FILMS = ASSETS.filter(isFilm);
+export const LIVE = ASSETS.filter((asset) => !isFilm(asset));
+export const LEAD = FILMS[0]!;

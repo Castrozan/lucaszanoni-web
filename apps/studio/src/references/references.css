@@ -1,0 +1,32 @@
+.references .kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.2rem 0 1.6rem;
+}
+
+.posts {
+  columns: 21rem;
+  column-gap: 1.1rem;
+}
+
+.post {
+  margin-bottom: 1.1rem;
+  break-inside: avoid;
+  color-scheme: light;
+}
+
+.post .twitter-tweet {
+  margin: 0 !important;
+}
+
+.post[data-state="waiting"] {
+  min-height: 20rem;
+  background: var(--raised);
+}
+
+.post > a {
+  display: block;
+  padding: 1rem;
+  background: var(--raised);
+}

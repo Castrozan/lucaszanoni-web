@@ -54,6 +54,7 @@ interface FilmPlayerProps {
   readonly clip?: string | null;
   readonly fps?: number;
   readonly timeRef?: RefObject<number>;
+  readonly autoPlay?: boolean;
 }
 
 export function FilmPlayer({
@@ -63,6 +64,7 @@ export function FilmPlayer({
   clip = null,
   fps,
   timeRef,
+  autoPlay = false,
 }: FilmPlayerProps) {
   const player = useRef<MediaPlayerInstance>(null);
   const side = useRef<HTMLVideoElement>(null);
@@ -173,6 +175,7 @@ export function FilmPlayer({
       playsInline
       loop={loop && !clip}
       keyTarget="document"
+      autoPlay={autoPlay}
       preload="auto"
       onLoadedMetadata={loaded}
       onCanPlay={ready}
@@ -189,7 +192,7 @@ export function FilmPlayer({
     >
       <div className="film-stage">
         <MediaProvider>
-          {poster && <Poster className="vds-poster" src={poster} alt="" />}
+          {poster && <Poster className="vds-poster" src={poster} alt={title} />}
         </MediaProvider>
         {clip && (
           <>
