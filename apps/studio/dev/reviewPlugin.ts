@@ -1,15 +1,17 @@
-import { createReadStream, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { appendFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { clipShelf } from "./clips";
+import { Refusal, refuseForeign, sendJson, sendMedia, statusOf } from "./http";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DRAFTS = resolve(HERE, "../../../packages/film-assets");
-const LIBRARY = process.env.STUDIO_LIBRARY ?? resolve(HERE, "../../../../..");
-const VERDICTS =
+export const DRAFTS = resolve(HERE, "../../../packages/film-assets");
+export const LIBRARY =
+  process.env.STUDIO_LIBRARY ?? resolve(HERE, "../../../../..");
+export const VERDICTS =
   process.env.STUDIO_VERDICTS ??
   join(LIBRARY, "sessions/showcase/verdicts.jsonl");
 const CLIPS = clipShelf(LIBRARY);
@@ -33,7 +35,7 @@ interface About {
   readonly versions: readonly Version[];
 }
 
-interface Verdict {
+export interface Verdict {
   readonly title: string;
   readonly version: number;
   readonly verdict: "good" | "bad";
@@ -41,15 +43,6 @@ interface Verdict {
   readonly time: number;
   readonly date: string;
   readonly source: string;
-}
-
-class Refusal extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
 }
 
 function readAbout(id: string): About {
@@ -68,7 +61,7 @@ function draftIds(): string[] {
     .map((entry) => entry.name);
 }
 
-function readVerdicts(): Verdict[] {
+export function readVerdicts(): Verdict[] {
   let text: string;
   try {
     text = readFileSync(VERDICTS, "utf8");
@@ -82,7 +75,7 @@ function readVerdicts(): Verdict[] {
     .map((line) => JSON.parse(line));
 }
 
-function listDrafts(base: string) {
+export function listDrafts(base: string) {
   const verdicts = readVerdicts();
   return draftIds()
     .map((id) => ({ id, about: readAbout(id) }))
@@ -95,6 +88,7 @@ function listDrafts(base: string) {
       versions: about.versions.map((version) => ({
         n: version.n,
         url: `${base}__review/media/${id}/${version.file}`,
+        source: version.source,
         note: version.note,
         made: version.made,
         fps: version.fps,
@@ -106,57 +100,6 @@ function listDrafts(base: string) {
             .at(-1) ?? null,
       })),
     }));
-}
-
-function refuseForeign(request: IncomingMessage, host: string) {
-  if (request.headers.host !== host)
-    throw new Refusal(403, `Host is not ${host}`);
-  const origin = request.headers.origin;
-  if (origin !== undefined && origin !== `http://${host}`)
-    throw new Refusal(403, `Origin is not ${host}`);
-  if (request.method === "POST" && origin !== `http://${host}`)
-    throw new Refusal(403, `a verdict needs Origin ${host}`);
-}
-
-function sendJson(response: ServerResponse, status: number, body: unknown) {
-  response.writeHead(status, {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store",
-  });
-  response.end(JSON.stringify(body));
-}
-
-function byteRange(header: string | undefined, size: number) {
-  const asked = /^bytes=(\d*)-(\d*)$/.exec(header ?? "");
-  if (!asked) return { partial: false, start: 0, end: size - 1 };
-  const [, from = "", to = ""] = asked;
-  const start = from === "" ? Math.max(size - Number(to), 0) : Number(from);
-  const end =
-    from === "" || to === "" ? size - 1 : Math.min(Number(to), size - 1);
-  return { partial: true, start, end };
-}
-
-function sendMedia(
-  request: IncomingMessage,
-  response: ServerResponse,
-  file: string,
-  type = "video/mp4",
-) {
-  const size = statSync(file).size;
-  const { partial, start, end } = byteRange(request.headers.range, size);
-  if (start > end || start >= size) {
-    response.writeHead(416, { "Content-Range": `bytes */${size}` });
-    response.end();
-    return;
-  }
-  response.writeHead(partial ? 206 : 200, {
-    "Content-Type": type,
-    "Accept-Ranges": "bytes",
-    "Cache-Control": "no-cache",
-    "Content-Length": end - start + 1,
-    ...(partial && { "Content-Range": `bytes ${start}-${end}/${size}` }),
-  });
-  createReadStream(file, { start, end }).pipe(response);
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -228,11 +171,6 @@ function writeOnce(verdict: Verdict): Promise<Verdict> {
   });
   writing = done.catch(() => undefined);
   return done;
-}
-
-function statusOf(error: unknown): number {
-  if (error instanceof Refusal) return error.status;
-  return (error as NodeJS.ErrnoException).code === "ENOENT" ? 404 : 500;
 }
 
 async function answer(

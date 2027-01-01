@@ -10,6 +10,9 @@ const Waiting = import.meta.env.DEV
   ? lazy(() => import("./review/Waiting"))
   : null;
 
+const LOCAL_TITLES: Record<string, string> = import.meta.env.DEV
+  ? { dashboard: "Dashboard", review: "Review", clip: "Clip" }
+  : {};
 const BASE = import.meta.env.BASE_URL;
 const PLACES: Record<string, string> = {
   standing: "how",
@@ -35,7 +38,7 @@ function Header({ here }: { readonly here: string }) {
         {place("standing", "How it’s going", "learning")}
         {Waiting && (
           <Suspense>
-            <Waiting here={here === "review"} />
+            <Waiting here={here} />
           </Suspense>
         )}
       </nav>
@@ -59,7 +62,12 @@ function Bar({ here }: { readonly here: string }) {
         windows: [
           place("films", "", "Films"),
           place("learning", "standing", "How it’s going"),
-          ...(Local ? [place("review", "review", "Review")] : []),
+          ...(Local
+            ? [
+                place("dashboard", "dashboard", "Dashboard"),
+                place("review", "review", "Review"),
+              ]
+            : []),
         ],
       }}
     />
@@ -116,9 +124,9 @@ export function Site() {
   const id = location.pathname.slice(BASE.length).replace(/\/$/, "");
   useScrollTo(id);
 
-  if (Local && (id === "review" || id === "clip"))
+  if (Local && LOCAL_TITLES[id])
     return (
-      <Body title={id === "review" ? "Review" : "Clip"} here={id}>
+      <Body title={LOCAL_TITLES[id]} here={id}>
         <Suspense>
           <Local page={id} />
         </Suspense>
