@@ -65,6 +65,13 @@ resource "cloudflare_zero_trust_access_application" "app" {
   enable_binding_cookie     = false
   options_preflight_bypass  = false
 
+  destinations = length(each.value.direct_origin_domains) > 0 ? [
+    for domain in concat([each.value.application_domain], each.value.direct_origin_domains) : {
+      type = "public"
+      uri  = domain
+    }
+  ] : null
+
   policies = [
     {
       id         = cloudflare_zero_trust_access_policy.app[each.key].id

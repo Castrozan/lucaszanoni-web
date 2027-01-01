@@ -98,3 +98,31 @@ run "google_identity_provider_provisioned_and_bound_when_credentials_present" {
     error_message = "the module must report Google sso login enabled while the credentials are present"
   }
 }
+
+run "direct_origin_addresses_share_the_application_gate" {
+  command = plan
+
+  variables {
+    private_applications = {
+      cockpit = {
+        application_domain    = "lucaszanoni.test/cockpit"
+        audience_kind         = "owner"
+        direct_origin_domains = ["kira-session-origin.lucaszanoni.test/cockpit"]
+      }
+      db = {
+        application_domain = "lucaszanoni.test/db"
+        audience_kind      = "owner"
+      }
+    }
+  }
+
+  assert {
+    condition     = join(" ", cloudflare_zero_trust_access_application.app["cockpit"].destinations[*].uri) == "lucaszanoni.test/cockpit kira-session-origin.lucaszanoni.test/cockpit"
+    error_message = "a direct origin address must sit behind the same Access application as the site path"
+  }
+
+  assert {
+    condition     = length(cloudflare_zero_trust_access_application.app["db"].destinations) == 0
+    error_message = "an application without direct origin addresses must leave destinations unset"
+  }
+}

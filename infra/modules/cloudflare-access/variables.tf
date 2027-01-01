@@ -5,12 +5,13 @@ variable "cloudflare_account_id" {
 
 variable "private_applications" {
   type = map(object({
-    application_domain = string
-    audience_kind      = string
-    audience_key       = optional(string, "")
+    application_domain    = string
+    audience_kind         = string
+    audience_key          = optional(string, "")
+    direct_origin_domains = optional(list(string), [])
   }))
   default     = {}
-  description = "Map of private application id to the explicit host or host-and-path Cloudflare Access gates. audience_kind is owner or shared; an owner audience resolves its allowlist to the single owner email, a shared audience resolves to the email allowlist of its audience_key. Empty by default so the module provisions nothing until a private application is declared."
+  description = "Map of private application id to the explicit host or host-and-path Cloudflare Access gates. audience_kind is owner or shared; an owner audience resolves its allowlist to the single owner email, a shared audience resolves to the email allowlist of its audience_key. direct_origin_domains lists the trusted origin host-and-path addresses the same application also gates, so an origin cannot be reached around the edge router. Empty by default so the module provisions nothing until a private application is declared."
 }
 
 variable "owner_account_email" {
