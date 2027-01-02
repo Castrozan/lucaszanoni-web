@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import { completeFilms } from "./dev/completeFilms";
 import { dashboardPlugin } from "./dev/dashboardPlugin";
 import { reviewPlugin } from "./dev/reviewPlugin";
 import appRegistry from "../../packages/config/src/app-registry.json" with { type: "json" };
@@ -32,6 +33,7 @@ export default defineConfig(({ command, mode }) => ({
   },
   base: mountPath,
   plugins: [
+    completeFilms(),
     withoutDashboard(),
     react(),
     tailwindcss(),
