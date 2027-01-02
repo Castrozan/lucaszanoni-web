@@ -1,0 +1,41 @@
+{
+  "order": 107,
+  "title": "Six Coins",
+  "kind": "Film",
+  "line": "A ferryman comes for a swordswoman. She fights him with all she has.",
+  "hint": "Press play.",
+  "made": "We wrote and cut the fight. Kling, a video model, drew it from sheets of finished frames, and every sound effect is a real recording.",
+  "credits": [
+    {
+      "what": "Story, edit, music and sound",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Animation",
+      "who": "Kling 4.5 Preview"
+    },
+    {
+      "what": "Picture sheets",
+      "who": "Nano Banana 3"
+    },
+    {
+      "what": "Voice",
+      "who": "ElevenLabs"
+    }
+  ],
+  "learned": "Drawing the whole fight in one run kept both fighters the same from shot to shot. A cut had hidden where a wave carried her, so I had the missing action drawn and added it.",
+  "stages": [
+    {
+      "name": "Painted frame",
+      "picture": "sheet.jpg"
+    },
+    {
+      "name": "Kling's drawing",
+      "picture": "kling.jpg"
+    },
+    {
+      "name": "Final",
+      "picture": "final.jpg"
+    }
+  ]
+}
