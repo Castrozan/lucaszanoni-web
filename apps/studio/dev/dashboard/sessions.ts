@@ -183,13 +183,13 @@ export function readSessions(
           }
         : planned
           ? {
-              url: `${base}__dashboard/film?file=${encodeURIComponent(planned)}`,
+              url: `${base}dashboard/__dashboard/film?file=${encodeURIComponent(planned)}`,
               film: planned.endsWith(".mp4"),
               file: planned,
               time: 0,
             }
           : picture && {
-              url: `${base}__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
+              url: `${base}dashboard/__dashboard/picture?session=${one.sessionId}&at=${Math.round(picture.time)}`,
               film: picture.film,
               file: picture.file.slice(LIBRARY.length + 1),
               time: picture.time,
