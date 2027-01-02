@@ -59,8 +59,17 @@ a[aria-current="true"] > .said {
   color: inherit;
 }
 
+.review-meaning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem 2.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
 .review .film-player {
-  width: min(100%, calc((100dvh - 22rem) * var(--ratio)));
+  width: min(100%, calc((100dvh - 27rem) * var(--ratio)));
   min-width: min(100%, 24rem);
 }
 
@@ -69,15 +78,26 @@ a[aria-current="true"] > .said {
 }
 
 .review .film-player[data-with-clip] video {
-  max-height: max(18rem, calc(100dvh - 22rem));
+  max-height: max(18rem, calc(100dvh - 27rem));
   object-fit: contain;
 }
 
 .review-below {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   gap: 1rem 2.5rem;
   padding-top: 1.1rem;
+}
+
+.review-question {
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.review-answer {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
 .review-look {
@@ -103,6 +123,8 @@ a[aria-current="true"] > .said {
   background: var(--ls-color-surface-raised);
 }
 
+.review-meaning b,
+.review-question b,
 .review-look b {
   display: block;
   color: var(--ls-color-accent);
@@ -214,11 +236,13 @@ a[aria-current="true"] > .said {
     font-size: 1.125rem;
   }
 
+  .review-meaning,
   .review-below {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .review-below > :last-child {
-    order: -1;
+  .review-answer {
+    grid-column: auto;
+    grid-row: auto;
   }
 }

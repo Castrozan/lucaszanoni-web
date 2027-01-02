@@ -59,6 +59,7 @@ interface FilmPlayerProps {
   readonly title: string;
   readonly poster?: string;
   readonly clip?: string | null;
+  readonly clipName?: string;
   readonly fps?: number;
   readonly timeRef?: RefObject<number>;
   readonly playFromRef?: RefObject<((seconds: number) => void) | null>;
@@ -70,6 +71,7 @@ export function FilmPlayer({
   title,
   poster,
   clip = null,
+  clipName = "The clip",
   fps,
   timeRef,
   playFromRef,
@@ -223,7 +225,7 @@ export function FilmPlayer({
               onEnded={settle}
             />
             <span className="film-tag film-tag-ours">Ours</span>
-            <span className="film-tag film-tag-clip">The clip</span>
+            <span className="film-tag film-tag-clip">{clipName}</span>
           </>
         )}
       </div>

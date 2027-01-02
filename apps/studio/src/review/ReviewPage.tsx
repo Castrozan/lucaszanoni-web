@@ -7,6 +7,7 @@ import {
   newest,
   useDrafts,
   type Draft,
+  type Told,
   type Version,
 } from "./drafts";
 import { Judge } from "./Judge";
@@ -48,6 +49,18 @@ function Note({
       </button>
     );
   });
+}
+
+function Strangers({ told }: { readonly told: Told }) {
+  return (
+    <p>
+      <b>
+        {told.strangers} strangers watched it silent and understood{" "}
+        {told.understood} of 8
+      </b>{" "}
+      “{told.words}”
+    </p>
+  );
 }
 
 const SAID = { good: "good", bad: "bad", mixed: "so-so" } as const;
@@ -182,34 +195,33 @@ function Looking({
         </div>
         <Versions draft={draft} current={version} />
       </div>
+      <div className="review-meaning">
+        <p>
+          <b>What it is</b> {version.what}
+        </p>
+        <p>
+          <b>What it is for</b> {version.why}
+        </p>
+      </div>
       <FilmPlayer
         key={draft.id}
         src={version.url}
         title={draft.title}
         clip={draft.clip}
+        clipName={draft.beside ?? undefined}
         fps={version.fps}
         timeRef={timeRef}
         playFromRef={playFromRef}
       />
       <div className="review-below">
-        <div className="review-look">
-          {version.note && (
-            <p>
-              <b>Look at</b>{" "}
-              <Note
-                text={version.note}
-                playFrom={(seconds) => playFromRef.current?.(seconds)}
-              />
-            </p>
-          )}
-          {previous?.verdict && (
-            <p>
-              <b>You said of version {previous.n}</b> {said(previous)}
-              {previous.verdict.note && `, “${previous.verdict.note}”`}
-            </p>
-          )}
-        </div>
-        <div>
+        <p className="review-question">
+          <b>What to judge</b>{" "}
+          <Note
+            text={version.judge}
+            playFrom={(seconds) => playFromRef.current?.(seconds)}
+          />
+        </p>
+        <div className="review-answer">
           <Judge
             key={`${draft.id}/${version.n}`}
             title={draft.title}
@@ -221,6 +233,15 @@ function Looking({
             <Button asChild variant="brand" size="lg" className="review-next">
               <a href={addressOf(next)}>Next one waiting: {next.title}</a>
             </Button>
+          )}
+        </div>
+        <div className="review-look">
+          {version.told && <Strangers told={version.told} />}
+          {previous?.verdict && (
+            <p>
+              <b>You said of version {previous.n}</b> {said(previous)}
+              {previous.verdict.note && `, “${previous.verdict.note}”`}
+            </p>
           )}
         </div>
       </div>
