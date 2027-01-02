@@ -30,6 +30,15 @@ test("a preserve external route keeps the request path and query untouched", asy
   assert.equal(forwardedOriginUrl.search, "?page=2");
 });
 
+test("an external route answers its bare mount path instead of the site root", async () => {
+  const { capturedOriginRequest, servingBinding } =
+    await dispatchThroughEdgeWithExternalHttps("/vendor");
+  const forwardedOriginUrl = new URL(capturedOriginRequest.url);
+  assert.equal(servingBinding, undefined);
+  assert.equal(forwardedOriginUrl.hostname, untrustedExternalOriginHost);
+  assert.equal(forwardedOriginUrl.pathname, "/vendor");
+});
+
 test("a strip-mount-path external route rewrites the path under the forwarded base path", async () => {
   const { capturedOriginRequest } = await dispatchThroughEdgeWithExternalHttps(
     "/private/dashboard/widget?refresh=1",

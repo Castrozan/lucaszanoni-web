@@ -12,7 +12,7 @@ const selectApplicationRoute = (requestPath, routingTable) =>
 
 const selectExternalHttpsRoute = (requestPath, routingTable) =>
   (routingTable.externalHttpsPrefixes ?? []).find((route) =>
-    requestPath.startsWith(route.prefix),
+    requestPathMatchesMountPrefix(requestPath, route.prefix),
   );
 
 const buildExternalHttpsOriginUrl = (requestUrl, externalRoute) => {
