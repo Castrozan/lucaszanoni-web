@@ -24,7 +24,14 @@ interface Version {
   readonly n: number;
   readonly file: string;
   readonly source: string;
-  readonly note: string;
+  readonly what: string;
+  readonly why: string;
+  readonly judge: string;
+  readonly told: {
+    readonly understood: number;
+    readonly strangers: number;
+    readonly words: string;
+  } | null;
   readonly made: string;
   readonly fps: number;
 }
@@ -33,6 +40,7 @@ interface About {
   readonly title: string;
   readonly updated: number;
   readonly clip: boolean;
+  readonly beside: string | null;
   readonly versions: readonly Version[];
 }
 
@@ -139,11 +147,15 @@ export function listDrafts(base: string) {
       clip: about.clip
         ? `${base}dashboard/__review/media/${id}/clip.mp4`
         : null,
+      beside: about.beside,
       versions: about.versions.map((version) => ({
         n: version.n,
         url: `${base}dashboard/__review/media/${id}/${version.file}`,
         source: version.source,
-        note: version.note,
+        what: version.what,
+        why: version.why,
+        judge: version.judge,
+        told: version.told,
         made: version.made,
         fps: version.fps,
         verdict:
