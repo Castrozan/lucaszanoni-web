@@ -55,8 +55,8 @@ function Strangers({ told }: { readonly told: Told }) {
   return (
     <p>
       <b>
-        {told.strangers} strangers watched it silent and understood{" "}
-        {told.understood} of 8
+        {told.strangers} AI strangers saw it without sound: story{" "}
+        {told.understood} of 8 clear
       </b>{" "}
       “{told.words}”
     </p>
