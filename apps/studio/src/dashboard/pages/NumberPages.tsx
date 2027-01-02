@@ -1,4 +1,4 @@
-import type { Board, Model } from "../board";
+import type { Board, Model, Ranking } from "../board";
 import { Icon } from "../Icon";
 import { judged, LATEST, liking, madeIn, speed, unjudgedOf } from "../measure";
 import { bestModels } from "../models";
@@ -102,13 +102,23 @@ const Have = ({ model }: { readonly model: Model }) => (
   </span>
 );
 
+const TOOLS: readonly (readonly [Ranking["kind"], string])[] = [
+  ["asset", "Make a part of a film"],
+  ["sound", "Make a sound"],
+  ["mend", "Mend"],
+  ["check", "Check"],
+  ["find", "Find"],
+  ["show", "Show"],
+  ["run", "Run"],
+];
+
 export function ModelsPage({ board }: { readonly board: Board }) {
   return (
     <Page
-      title="Best models"
+      title="Best models and tools"
       act={
         <Say
-          label="A model we should try?"
+          label="A model or tool we should try?"
           given={{ kind: "words", about: "models", name: "Best models" }}
           choices={board.choices}
         />
@@ -124,17 +134,29 @@ export function ModelsPage({ board }: { readonly board: Board }) {
             </a>
           </li>
         ))}
-        {board.ranking
-          .filter((row) => row.kind !== "film" && row.ways[0])
-          .map((row) => (
-            <li key={row.id}>
-              <a className="sheet-row" href={to("type", row.id)}>
-                <b>{row.name}</b>
-                <span>{row.ways[0]!.name}</span>
-              </a>
-            </li>
-          ))}
       </ul>
+      {TOOLS.map(([kind, title]) => {
+        const rows = board.ranking.filter(
+          (row) => row.kind === kind && row.ways[0],
+        );
+        return (
+          rows.length > 0 && (
+            <section key={kind}>
+              <h2>{title}</h2>
+              <ul className="sheet-rows">
+                {rows.map((row) => (
+                  <li key={row.id}>
+                    <a className="sheet-row" href={to("type", row.id)}>
+                      <b>{row.name}</b>
+                      <span>{row.ways[0]!.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })}
     </Page>
   );
 }
@@ -154,7 +176,7 @@ export function ModelPage({
   return (
     <Page
       title={job}
-      up={{ name: "Best models", href: to("models") }}
+      up={{ name: "Best models and tools", href: to("models") }}
       act={
         <Say
           label="Say what you think"

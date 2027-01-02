@@ -145,7 +145,15 @@ export interface RankedWay {
 export interface Ranking {
   readonly id: string;
   readonly name: string;
-  readonly kind: "film" | "asset" | "sound";
+  readonly kind:
+    | "film"
+    | "asset"
+    | "sound"
+    | "mend"
+    | "check"
+    | "find"
+    | "show"
+    | "run";
   readonly file: string;
   readonly ways: readonly RankedWay[];
 }
