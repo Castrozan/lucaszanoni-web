@@ -9,6 +9,12 @@
       "cost": "Voice only"
     },
     {
+      "kind": "Inked cartoons",
+      "film": "cacareco",
+      "how": "People, animals and places drawn by our own code",
+      "cost": "Voice only"
+    },
+    {
       "kind": "Graphic and text films",
       "film": "out-of-register",
       "how": "A two-ink print look, drawn by code",
