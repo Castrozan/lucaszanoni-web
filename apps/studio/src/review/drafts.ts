@@ -10,10 +10,19 @@ export interface Verdict {
   readonly time: number;
 }
 
+export interface Told {
+  readonly understood: number;
+  readonly strangers: number;
+  readonly words: string;
+}
+
 export interface Version {
   readonly n: number;
   readonly url: string;
-  readonly note: string;
+  readonly what: string;
+  readonly why: string;
+  readonly judge: string;
+  readonly told: Told | null;
   readonly made: string;
   readonly fps: number;
   readonly verdict: Verdict | null;
@@ -24,6 +33,7 @@ export interface Draft {
   readonly title: string;
   readonly updated: number;
   readonly clip: string | null;
+  readonly beside: string | null;
   readonly versions: readonly Version[];
 }
 
