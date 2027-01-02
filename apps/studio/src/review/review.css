@@ -32,8 +32,14 @@
   font-size: clamp(1.5rem, 2.4vw, 2.25rem);
 }
 
+.review-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+}
+
 .review-head p {
-  margin-top: 0.35rem;
   color: var(--ls-color-text-muted);
   font-size: 0.8125rem;
 }
@@ -69,7 +75,7 @@ a[aria-current="true"] > .said {
 }
 
 .review .film-player {
-  width: min(100%, calc((100dvh - 27rem) * var(--ratio)));
+  width: min(100%, calc((100dvh - 29rem) * var(--ratio)));
   min-width: min(100%, 24rem);
 }
 
@@ -78,7 +84,7 @@ a[aria-current="true"] > .said {
 }
 
 .review .film-player[data-with-clip] video {
-  max-height: max(18rem, calc(100dvh - 27rem));
+  max-height: max(18rem, calc(100dvh - 29rem));
   object-fit: contain;
 }
 
