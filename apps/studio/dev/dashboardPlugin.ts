@@ -128,6 +128,10 @@ function liveBoard(base: () => string) {
     last = now;
     for (const page of pages) page.write(`data: ${now}\n\n`);
   };
+  const keepAlive = () => {
+    for (const page of pages) page.write(":\n\n");
+    look();
+  };
   const changed = () => {
     if (pages.size > 0) settling ??= setTimeout(look, SETTLE);
   };
@@ -140,7 +144,7 @@ function liveBoard(base: () => string) {
       watch(DRAFTS, { recursive: true }, changed),
       watch(REGISTRY, changed),
     ];
-    timer = setInterval(look, LOOK_AGAIN);
+    timer = setInterval(keepAlive, LOOK_AGAIN);
   };
   const stop = () => {
     for (const watcher of watchers) watcher.close();
