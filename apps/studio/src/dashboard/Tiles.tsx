@@ -3,12 +3,13 @@ import { ASSETS } from "../assets";
 import type { Board } from "./board";
 import { Icon } from "./Icon";
 import { judged, liking, madeIn, speed, type Trend } from "./measure";
+import { CostTile } from "./CostTile";
 import { bestModels } from "./models";
 import { to, type Place } from "./places";
 
 const SHOWN = 20;
 
-function Tile({
+export function Tile({
   name,
   what,
   children,
@@ -118,6 +119,7 @@ export function Tiles({ board }: { readonly board: Board }) {
           </span>
         </Tile>
       )}
+      <CostTile />
       {credits && (
         <Tile name="Credits" what="credits">
           <span className="tile-number">

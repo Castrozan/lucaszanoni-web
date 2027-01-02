@@ -313,8 +313,8 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns:
-    minmax(0, 15fr) minmax(0, 15fr) minmax(0, 23fr) minmax(0, 11fr)
-    minmax(0, 11fr);
+    minmax(0, 13fr) minmax(0, 13fr) minmax(0, 21fr) minmax(0, 10fr)
+    minmax(0, 13fr) minmax(0, 10fr);
   gap: var(--gap);
   min-height: 0;
 }
@@ -568,4 +568,12 @@
   .wall .tile {
     min-height: 10rem;
   }
+}
+
+.wall .tile-bars i[data-lost] {
+  background: linear-gradient(
+    to top,
+    var(--ls-color-status-negative) var(--lost),
+    var(--ls-color-text-muted) var(--lost)
+  );
 }

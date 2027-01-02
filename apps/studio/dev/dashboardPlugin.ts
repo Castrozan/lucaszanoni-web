@@ -20,6 +20,7 @@ import {
   readRanking,
   readWays,
 } from "./dashboard/films";
+import { isMeter, readMeter } from "./dashboard/costs";
 import { readChoices, recordChoice } from "./dashboard/choices";
 import { keepWriting, startWriting } from "./dashboard/writing";
 import { isQueued, readQueue } from "./dashboard/queue";
@@ -207,6 +208,14 @@ export function dashboardPlugin(): Plugin {
           }
           if (request.method !== "GET") throw new Refusal(405, "only GET");
           if (route === "events") return joinLive(response);
+          if (isMeter(route)) {
+            const text = await readMeter(route);
+            response.writeHead(200, {
+              "Content-Type": "application/json",
+              "Cache-Control": "no-store",
+            });
+            return response.end(text);
+          }
           if (route === "picture") {
             const file = pictureOf(asked("session"))?.file;
             if (!file) throw new Refusal(404, "no picture");

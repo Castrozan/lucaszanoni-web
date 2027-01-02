@@ -18,7 +18,9 @@ export type Place =
   | "liked"
   | "speed"
   | "models"
-  | "credits";
+  | "credits"
+  | "cost"
+  | "running";
 
 export const to = (place: Place, ...ids: readonly string[]) =>
   [BOARD, place, ...ids].join("/");

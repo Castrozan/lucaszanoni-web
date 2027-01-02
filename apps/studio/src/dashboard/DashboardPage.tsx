@@ -17,6 +17,7 @@ import {
 } from "./pages/NumberPages";
 import { useTitle } from "./pages/Page";
 import { SessionPage } from "./pages/SessionPage";
+import { CostPage, RunningPage } from "./pages/CostPages";
 import { SourcePage } from "./pages/SourcePage";
 import { TypePage, WayPage } from "./pages/TypePages";
 import { Tiles } from "./Tiles";
@@ -58,6 +59,8 @@ const PAGES: Record<
   speed: (board) => <SpeedPage board={board} />,
   models: (board) => <ModelsPage board={board} />,
   credits: (board) => <CreditsPage board={board} />,
+  cost: () => <CostPage />,
+  running: () => <RunningPage />,
   source: (board) => <SourcePage board={board} />,
 };
 
