@@ -1,0 +1,37 @@
+{
+  "order": 104,
+  "title": "The Rhino Who Won",
+  "kind": "Film",
+  "line": "São Paulo, 1959: nearly a hundred thousand people vote for a rhinoceros.",
+  "hint": "Press play.",
+  "made": "A true story, drawn as an inked cartoon by our own Python code. No model made a picture.",
+  "credits": [
+    {
+      "what": "Story, pictures and music",
+      "who": "Lucas Zanoni, with Claude"
+    },
+    {
+      "what": "Voice",
+      "who": "ElevenLabs"
+    },
+    {
+      "what": "Sounds",
+      "who": "Sonniss and CC0 recordings"
+    },
+    {
+      "what": "The look we followed",
+      "who": "treyscalez"
+    }
+  ],
+  "learned": "Ears, legs and sleeves laid over a body look pasted on, so I had every figure drawn as one outline. Some movements are still a little mechanical; the next cartoon should move more smoothly.",
+  "stages": [
+    {
+      "name": "First scene",
+      "picture": "first.jpg"
+    },
+    {
+      "name": "Final",
+      "picture": "final.jpg"
+    }
+  ]
+}
