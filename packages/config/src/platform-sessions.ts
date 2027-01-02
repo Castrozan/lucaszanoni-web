@@ -1,3 +1,4 @@
+import { belongsToPrivateEnvironment } from "./app-registry/access-environment.ts";
 import { MICRO_FRONTEND_ROUTES } from "./route-registry.ts";
 import type { MicroFrontendId } from "./route-registry.ts";
 
@@ -102,6 +103,11 @@ export function buildPlatformSessions(): PlatformSession[] {
         mountPathIsAncestorOf(sessionRoute.mountPath, route.mountPath),
       )
       .filter((route) => !baseWindowPaths.has(route.mountPath))
+      .filter(
+        (route) =>
+          belongsToPrivateEnvironment(sessionRoute.accessModel) ||
+          !belongsToPrivateEnvironment(route.accessModel),
+      )
       .map((route) => ({
         id: route.id,
         label: route.navigationLabel,
