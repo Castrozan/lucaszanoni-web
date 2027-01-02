@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   MediaPlayer,
   MediaProvider,
@@ -55,6 +61,7 @@ interface FilmPlayerProps {
   readonly clip?: string | null;
   readonly fps?: number;
   readonly timeRef?: RefObject<number>;
+  readonly playFromRef?: RefObject<((seconds: number) => void) | null>;
   readonly autoPlay?: boolean;
 }
 
@@ -65,6 +72,7 @@ export function FilmPlayer({
   clip = null,
   fps,
   timeRef,
+  playFromRef,
   autoPlay = false,
 }: FilmPlayerProps) {
   const player = useRef<MediaPlayerInstance>(null);
@@ -113,6 +121,13 @@ export function FilmPlayer({
     ours.currentTime = 0;
     void ours.play();
   };
+
+  useImperativeHandle(playFromRef, () => (seconds: number) => {
+    const ours = player.current;
+    if (!ours) return;
+    ours.currentTime = seconds;
+    void ours.play();
+  });
 
   const settle = () => {
     const ours = player.current;

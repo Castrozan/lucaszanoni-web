@@ -1,0 +1,1 @@
+{"does":"The note under a film on Review names a time as the player shows it, such as 0:08, and a press on it plays from there. Times with decimals could not be found in the player.","paths":["apps/studio/src/review/ReviewPage.tsx","apps/studio/src/FilmPlayer.tsx"]}

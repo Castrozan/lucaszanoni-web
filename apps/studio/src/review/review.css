@@ -89,6 +89,20 @@ a[aria-current="true"] > .said {
   line-height: 1.5;
 }
 
+.note-time {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--ls-color-border);
+  color: var(--ls-color-accent);
+  background: var(--ls-color-surface);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.note-time:hover {
+  background: var(--ls-color-surface-raised);
+}
+
 .review-look b {
   display: block;
   color: var(--ls-color-accent);

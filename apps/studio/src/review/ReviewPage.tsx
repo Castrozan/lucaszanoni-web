@@ -24,6 +24,32 @@ const DAY = new Intl.DateTimeFormat("en-GB", {
 const addressOf = (draft: Draft, version?: Version) =>
   `${import.meta.env.BASE_URL}dashboard/review?draft=${draft.id}${version ? `&v=${version.n}` : ""}`;
 
+const TIME_AS_THE_PLAYER_SHOWS_IT = /\b(\d{1,2}:[0-5]\d)\b/;
+
+function Note({
+  text,
+  playFrom,
+}: {
+  readonly text: string;
+  readonly playFrom: (seconds: number) => void;
+}) {
+  return text.split(TIME_AS_THE_PLAYER_SHOWS_IT).map((part, at) => {
+    if (at % 2 === 0) return part;
+    const [minutes, seconds] = part.split(":").map(Number);
+    return (
+      <button
+        key={at}
+        type="button"
+        className="note-time"
+        aria-label={`Play from ${part}`}
+        onClick={() => playFrom(minutes! * 60 + seconds!)}
+      >
+        {part}
+      </button>
+    );
+  });
+}
+
 const SAID = { good: "good", bad: "bad", mixed: "so-so" } as const;
 
 const said = (version: Version) =>
@@ -125,6 +151,7 @@ function Looking({
   readonly version: Version;
 }) {
   const timeRef = useRef(0);
+  const playFromRef = useRef<((seconds: number) => void) | null>(null);
   const at = draft.versions.indexOf(version);
   const previous = draft.versions[at - 1];
   const next = drafts.find((one) => one !== draft && isWaiting(one));
@@ -162,12 +189,17 @@ function Looking({
         clip={draft.clip}
         fps={version.fps}
         timeRef={timeRef}
+        playFromRef={playFromRef}
       />
       <div className="review-below">
         <div className="review-look">
           {version.note && (
             <p>
-              <b>Look at</b> {version.note}
+              <b>Look at</b>{" "}
+              <Note
+                text={version.note}
+                playFrom={(seconds) => playFromRef.current?.(seconds)}
+              />
             </p>
           )}
           {previous?.verdict && (
